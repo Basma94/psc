@@ -1,11 +1,16 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
+  ResponsiveContainer, AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+} from "recharts";
+import {
   Wifi, Cloud, Cpu, Shield, Layers, Server, Users, Bot, Rocket, Target,
   Tag, Clock, Briefcase, Link, ArrowRight, ChevronRight, Check,
   Lightbulb, Route, MessageCircle, Building, Headphones, Sparkles,
   Factory, Gauge, Smartphone, Monitor, Globe, Laptop, Download, FileText,
-  ExternalLink, Search, Filter, CheckCircle, RotateCcw, Zap
+  ExternalLink, Search, Filter, CheckCircle, RotateCcw, Zap,
+  LayoutDashboard, TrendingUp, Activity, Euro, Boxes, Plug, MapPin, Lock,
 } from "lucide-react";
 
 // ─── MARKER ────────────────────────────────────────────────────────────────
@@ -13,7 +18,7 @@ import {
 
 // ─── TYPES ─────────────────────────────────────────────────────────────────
 type Screen =
-  | "landing"
+  | "landing" | "dashboard"
   | "j1_catalogue" | "j1_product" | "j1_services" | "j1_service" | "j1_solution"
   | "j2_start" | "j2_chat" | "j2_analysis" | "j2_recs" | "j2_compare"
   | "j2_story" | "j2_impact" | "j2_review" | "j2_generate"
@@ -37,17 +42,8 @@ interface AppState {
   recIdx: number | null;
   deliveryOpt: string | null;
   readiness: Readiness;
+  selectedServices: string[];
 }
-
-const INITIAL_STATE: AppState = {
-  screen: "landing",
-  journey: null,
-  productId: null,
-  serviceId: null,
-  recIdx: null,
-  deliveryOpt: null,
-  readiness: { problem: null, solution: null, requirements: null, delivery: null, budget: null },
-};
 
 // ─── DATA ──────────────────────────────────────────────────────────────────
 const CATEGORIES = ["Network", "Cloud", "Security", "Connectivity", "AI & Automation", "Digital Services", "IoT", "Infrastructure"];
@@ -61,6 +57,8 @@ const ICON_MAP: Record<string, React.ElementType> = {
   globe: Globe, laptop: Laptop, download: Download, file: FileText,
   external: ExternalLink, route: Route, message: MessageCircle,
   building: Building, headset: Headphones, bulb: Lightbulb, checkCircle: CheckCircle,
+  dashboard: LayoutDashboard, trend: TrendingUp, activity: Activity,
+  euro: Euro, boxes: Boxes, plug: Plug, pin: MapPin, lock: Lock,
 };
 
 function Icon({ name, className = "" }: { name: string; className?: string }) {
@@ -81,6 +79,33 @@ const PRODUCTS = [
       { k: "Enable innovation", v: "Support Industry 4.0", icon: "sparkle", color: "purple" },
     ],
     services: ["radio", "core", "sim"],
+    features: [
+      "Dedicated radio and core infrastructure isolated from public network",
+      "Network slicing for prioritised, mission-critical traffic",
+      "On-premises or hybrid edge deployment options",
+      "Enterprise-grade SLAs with 24/7 monitoring",
+      "Seamless integration with existing IT and OT systems",
+    ],
+    useCases: [
+      { title: "Smart Manufacturing", desc: "Connect robotics, AGVs and sensors on the factory floor with ultra-low latency." },
+      { title: "Port & Logistics Automation", desc: "Coordinate autonomous vehicles and cranes across large outdoor sites." },
+      { title: "Campus & Venue Connectivity", desc: "Deliver reliable high-density coverage for large enterprise campuses and stadiums." },
+    ],
+    successStory: {
+      company: "Manufacturing Company — Germany",
+      blurb: "Private 5G network for smart factory and connected operations.",
+      stats: [["30%", "Productivity Increase"], ["25%", "Downtime Reduction"], ["18%", "Cost Savings"], ["12mo", "Implementation Time"]],
+    },
+    kpis: [
+      { k: "Network Availability", v: "+3.2 pts" },
+      { k: "Mean Time to Repair", v: "-40%" },
+      { k: "OEE (Overall Equipment Effectiveness)", v: "+11%" },
+      { k: "Safety Incidents", v: "-22%" },
+    ],
+    commercial: { "Pricing Model": "Subscription + one-off setup", "Typical Contract Length": "36 months", "Minimum Commitment": "12 months", "Billing Cycle": "Monthly" },
+    deliveryInfo: { "Typical Lead Time": "10–14 weeks", "Delivery Team": "Enterprise 5G Solutions", "Implementation Model": "Managed Rollout", "Onboarding Support": "Dedicated Project Manager" },
+    relatedAssets: ["Private 5G Solution Brief (PDF)", "Reference Architecture Diagram", "ROI Calculator", "Industry 4.0 Case Study Deck"],
+    dependencies: ["SIM & Identity Service", "Edge Compute Service", "Managed Firewall Service", "Monitoring & Observability Service"],
   },
   {
     id: "sdwan", name: "SD-WAN Connect", category: "Cloud", icon: "globe", color: "blue",
@@ -94,6 +119,33 @@ const PRODUCTS = [
       { k: "Central visibility", v: "One pane of glass", icon: "monitor", color: "orange" },
     ],
     services: ["core", "sim"],
+    features: [
+      "Application-aware, policy-based routing across sites",
+      "Centralised orchestration and one-pane-of-glass visibility",
+      "Zero-touch provisioning for rapid site rollout",
+      "Built-in encryption and integrated security stack",
+      "Active-active links across broadband, MPLS and LTE/5G",
+    ],
+    useCases: [
+      { title: "Retail Chain Connectivity", desc: "Roll out consistent, centrally managed connectivity across hundreds of stores." },
+      { title: "Multi-Cloud Access", desc: "Prioritise business-critical SaaS and cloud traffic automatically." },
+      { title: "Branch Office Modernisation", desc: "Replace costly MPLS circuits with secure, agile broadband-based WAN." },
+    ],
+    successStory: {
+      company: "National Retail Chain — Spain",
+      blurb: "SD-WAN rollout across 220 stores for consistent, centrally managed connectivity.",
+      stats: [["20%", "Network Cost Savings"], ["3 days", "Avg Site Go-Live"], ["99.9%", "Uptime Achieved"], ["220", "Sites Migrated"]],
+    },
+    kpis: [
+      { k: "WAN Cost per Site", v: "-20%" },
+      { k: "Site Rollout Time", v: "-65%" },
+      { k: "Application Performance", v: "+18%" },
+      { k: "Network Incidents", v: "-30%" },
+    ],
+    commercial: { "Pricing Model": "Subscription per site", "Typical Contract Length": "24 months", "Minimum Commitment": "12 months", "Billing Cycle": "Monthly" },
+    deliveryInfo: { "Typical Lead Time": "4–6 weeks", "Delivery Team": "Network Transformation", "Implementation Model": "Phased Site Rollout", "Onboarding Support": "Migration Playbook & PM" },
+    relatedAssets: ["SD-WAN Solution Brief (PDF)", "Site Migration Playbook", "TCO Comparison Sheet", "Security Add-on Datasheet"],
+    dependencies: ["Cloud Connect Service", "Managed Firewall Service", "Network Management Service"],
   },
   {
     id: "analytics", name: "Network Analytics", category: "AI & Automation", icon: "cpu", color: "purple",
@@ -107,6 +159,33 @@ const PRODUCTS = [
       { k: "Automated insight", v: "No manual reporting", icon: "sparkle", color: "purple" },
     ],
     services: ["radio", "sim"],
+    features: [
+      "Machine-learning models trained on live network telemetry",
+      "Anomaly detection with automated root-cause suggestions",
+      "Capacity forecasting and trend-based planning",
+      "Customisable dashboards and executive reporting",
+      "Open APIs for integration with existing OSS/BSS",
+    ],
+    useCases: [
+      { title: "Proactive Fault Prevention", desc: "Detect degradation patterns before they cause a customer-visible outage." },
+      { title: "Capacity Planning", desc: "Forecast congestion hotspots and plan upgrades ahead of demand." },
+      { title: "Executive Reporting", desc: "Give leadership a real-time view of network health and SLA performance." },
+    ],
+    successStory: {
+      company: "Regional Telco Operator — Italy",
+      blurb: "AI-powered analytics deployed across the core and RAN to cut incident response time.",
+      stats: [["40%", "Faster MTTR"], ["27%", "Fewer Escalations"], ["15%", "Capacity Cost Avoided"], ["6wk", "Time to Value"]],
+    },
+    kpis: [
+      { k: "Mean Time to Detect", v: "-45%" },
+      { k: "Mean Time to Repair", v: "-40%" },
+      { k: "Forecast Accuracy", v: "92%" },
+      { k: "Manual Reporting Effort", v: "-70%" },
+    ],
+    commercial: { "Pricing Model": "Subscription per network domain", "Typical Contract Length": "12 months", "Minimum Commitment": "6 months", "Billing Cycle": "Monthly" },
+    deliveryInfo: { "Typical Lead Time": "6–8 weeks", "Delivery Team": "AI & Automation", "Implementation Model": "Data Onboarding + Model Tuning", "Onboarding Support": "Data Science Enablement" },
+    relatedAssets: ["Analytics Solution Brief (PDF)", "Model Accuracy Whitepaper", "Integration Guide (OSS/BSS)", "Executive Dashboard Sample"],
+    dependencies: ["Monitoring & Observability Service", "Edge Compute Service", "Network Management Service"],
   },
   {
     id: "cloudconnect", name: "Cloud Connect", category: "Cloud", icon: "cloud", color: "teal",
@@ -120,6 +199,33 @@ const PRODUCTS = [
       { k: "Reduce egress cost", v: "Optimised routing", icon: "tag", color: "orange" },
     ],
     services: ["core", "sim"],
+    features: [
+      "Dedicated private links into major hyperscale clouds",
+      "Bypasses the public internet for predictable performance",
+      "Multi-cloud on-ramp from a single connection",
+      "Redundant paths with SLA-backed availability",
+      "Usage-based egress optimisation",
+    ],
+    useCases: [
+      { title: "Hybrid Cloud Migration", desc: "Extend on-prem workloads securely into public cloud environments." },
+      { title: "Multi-Cloud Strategy", desc: "Connect once and reach AWS, Azure and Google Cloud from the same circuit." },
+      { title: "Low-Latency Application Delivery", desc: "Support latency-sensitive workloads with a direct cloud on-ramp." },
+    ],
+    successStory: {
+      company: "Financial Services Group — Netherlands",
+      blurb: "Private cloud connectivity supporting a multi-cloud trading platform migration.",
+      stats: [["35%", "Latency Reduction"], ["99.99%", "Link Availability"], ["3", "Clouds Connected"], ["8wk", "Migration Time"]],
+    },
+    kpis: [
+      { k: "Application Latency", v: "-35%" },
+      { k: "Cloud Egress Cost", v: "-18%" },
+      { k: "Link Availability", v: "99.99%" },
+      { k: "Time to Provision", v: "-50%" },
+    ],
+    commercial: { "Pricing Model": "Subscription per circuit", "Typical Contract Length": "24 months", "Minimum Commitment": "12 months", "Billing Cycle": "Monthly" },
+    deliveryInfo: { "Typical Lead Time": "5–7 weeks", "Delivery Team": "Cloud Connectivity", "Implementation Model": "Circuit Provisioning + Cutover", "Onboarding Support": "Cloud Architect Support" },
+    relatedAssets: ["Cloud Connect Solution Brief (PDF)", "Multi-Cloud Reference Architecture", "Egress Cost Calculator", "Migration Runbook"],
+    dependencies: ["Edge Compute Service", "Managed Firewall Service", "Cloud Hosting Service"],
   },
 ];
 
@@ -127,6 +233,17 @@ const SERVICES: Record<string, {
   id: string; name: string; icon: string; color: string; status: string; domain: string;
   badges: [string, string][]; desc: string; overview: string;
   table: Record<string, string>;
+  technicalDetails: Record<string, string>;
+  features: string[];
+  serviceLevels: Record<string, string>;
+  dependencies: string[];
+  apis: { name: string; desc: string }[];
+  coverage: string[];
+  security: string[];
+  pricing: { model: string; monthlyCost: number; unit: string };
+  relatedServices: string[];
+  relatedAssets: string[];
+  resourceUnits: number;
 }> = {
   radio: {
     id: "radio", name: "5G Radio Access Service", icon: "wifi", color: "red", status: "Active", domain: "Network Services",
@@ -134,6 +251,17 @@ const SERVICES: Record<string, {
     desc: "Provides 5G radio access connectivity between devices and the 5G Core network.",
     overview: "Enables wireless access for devices using 5G technology with high performance, reliability and low latency.",
     table: { "Service Type": "Resource Facing Service (RFS)", "Service Domain": "Network Services", "Lifecycle Status": "Active", "Availability": "99.99%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Distributed RAN (O-RAN compliant)", "Deployment Model": "On-site or shared infrastructure", "Frequency Bands": "n78, n1, n3 (configurable)", "Integration Method": "Standard 3GPP interfaces" },
+    features: ["Massive MIMO for high-density capacity", "Dynamic spectrum sharing with existing 4G", "Network slicing support for prioritised traffic", "Remote radio management and diagnostics"],
+    serviceLevels: { "Availability SLA": "99.99%", "Response Time": "< 15 min (P1)", "Resolution Time": "< 4 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["5G Core Network Service", "SIM & Identity Service", "Edge Compute Service"],
+    apis: [{ name: "GET /radio/cells/{id}/status", desc: "Retrieve live status and KPIs for a radio cell." }, { name: "POST /radio/cells/{id}/config", desc: "Apply configuration changes to a radio cell." }],
+    coverage: ["Indoor and outdoor enterprise sites", "Dense urban and campus environments", "Configurable per-site coverage radius"],
+    security: ["End-to-end encryption over the air interface", "Mutual SIM-based device authentication", "Isolated enterprise slice from public traffic"],
+    pricing: { model: "Subscription", monthlyCost: 4200, unit: "per site" },
+    relatedServices: ["5G Core Network Service", "SIM & Identity Service"],
+    relatedAssets: ["Radio Planning Guide", "Site Survey Checklist"],
+    resourceUnits: 18,
   },
   core: {
     id: "core", name: "5G Core Network Service", icon: "server", color: "blue", status: "Active", domain: "Network Services",
@@ -141,6 +269,53 @@ const SERVICES: Record<string, {
     desc: "5G core network for routing, mobility and session management.",
     overview: "Handles session management, mobility and routing between radio access and external networks — the backbone of the mobile network.",
     table: { "Service Type": "Resource Facing Service (RFS)", "Service Domain": "Network Services", "Lifecycle Status": "Active", "Availability": "99.995%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Cloud-native 5G Core (SBA)", "Deployment Model": "Centralised or distributed edge", "Redundancy": "Active-active, multi-site", "Integration Method": "REST/HTTP2 service-based interfaces" },
+    features: ["Network slicing and QoS management", "Session and mobility management", "Policy control and charging integration", "Multi-access edge compute support"],
+    serviceLevels: { "Availability SLA": "99.995%", "Response Time": "< 15 min (P1)", "Resolution Time": "< 2 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["5G Radio Access Service", "Edge Compute Service", "Monitoring & Observability Service"],
+    apis: [{ name: "GET /core/sessions", desc: "List active sessions and mobility state." }, { name: "POST /core/slices", desc: "Create or update a network slice definition." }],
+    coverage: ["National core footprint", "Regional edge breakout points", "Private core instances on request"],
+    security: ["Signalling encryption between network functions", "Role-based access control for operations", "Continuous vulnerability scanning"],
+    pricing: { model: "Subscription", monthlyCost: 5800, unit: "per deployment" },
+    relatedServices: ["5G Radio Access Service", "Edge Compute Service"],
+    relatedAssets: ["Core Architecture Overview", "Slicing Configuration Guide"],
+    resourceUnits: 26,
+  },
+  cloudHosting: {
+    id: "cloudHosting", name: "Cloud Hosting Service", icon: "cloud", color: "teal", status: "Active", domain: "Cloud Services",
+    badges: [["Cloud", "teal"], ["Hosting", "navy"]],
+    desc: "Managed hosting for enterprise workloads on a secure, scalable cloud platform.",
+    overview: "Provides compute, storage and networking to run enterprise applications with elastic scaling and managed operations.",
+    table: { "Service Type": "Resource Facing Service (RFS)", "Service Domain": "Cloud Services", "Lifecycle Status": "Active", "Availability": "99.95%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Multi-tenant with dedicated tenancy option", "Deployment Model": "Public, private or hybrid cloud", "Data Residency": "EU regions available", "Integration Method": "REST API / Terraform provider" },
+    features: ["Elastic auto-scaling compute", "Managed backups and patching", "Container and VM workload support", "Role-based tenant isolation"],
+    serviceLevels: { "Availability SLA": "99.95%", "Response Time": "< 30 min (P1)", "Resolution Time": "< 4 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["Cloud Backup & DR Service", "Managed Firewall Service", "Monitoring & Observability Service"],
+    apis: [{ name: "POST /compute/instances", desc: "Provision a new compute instance." }, { name: "GET /compute/instances/{id}/metrics", desc: "Retrieve utilisation metrics." }],
+    coverage: ["EU-West and EU-Central regions", "Optional in-country data residency", "Hybrid connectivity to on-prem"],
+    security: ["Encryption at rest and in transit", "Tenant network isolation", "ISO 27001-aligned operations"],
+    pricing: { model: "Usage-based + reserved capacity", monthlyCost: 3100, unit: "per workload cluster" },
+    relatedServices: ["Cloud Backup & DR Service", "Virtual Machine Hosting Service"],
+    relatedAssets: ["Cloud Hosting Datasheet", "Migration Readiness Checklist"],
+    resourceUnits: 22,
+  },
+  cloudBackup: {
+    id: "cloudBackup", name: "Cloud Backup & DR Service", icon: "download", color: "teal", status: "Active", domain: "Cloud Services",
+    badges: [["Cloud", "teal"], ["Resilience", "navy"]],
+    desc: "Automated backup and disaster recovery for cloud and on-premises workloads.",
+    overview: "Protects business-critical data and applications with scheduled backups and rapid recovery options.",
+    table: { "Service Type": "Resource Facing Service (RFS)", "Service Domain": "Cloud Services", "Lifecycle Status": "Active", "Availability": "99.9%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Cross-region replicated storage", "Deployment Model": "Cloud-native or hybrid", "Recovery Objective": "RPO 15 min / RTO 1 hr", "Integration Method": "Agent-based and agentless backup" },
+    features: ["Automated backup scheduling", "Cross-region replication", "One-click failover orchestration", "Immutable backup storage for ransomware protection"],
+    serviceLevels: { "Availability SLA": "99.9%", "Response Time": "< 30 min (P1)", "Resolution Time": "< 4 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["Cloud Hosting Service", "Monitoring & Observability Service"],
+    apis: [{ name: "POST /backup/jobs", desc: "Schedule or trigger a backup job." }, { name: "POST /dr/failover", desc: "Initiate a disaster recovery failover." }],
+    coverage: ["Multi-region replication across EU", "Hybrid on-prem to cloud backup"],
+    security: ["Immutable, encrypted backup storage", "Access-controlled recovery workflows", "Audit trail on all recovery actions"],
+    pricing: { model: "Subscription per TB protected", monthlyCost: 1400, unit: "per 10 TB" },
+    relatedServices: ["Cloud Hosting Service"],
+    relatedAssets: ["DR Runbook Template", "Backup Policy Guide"],
+    resourceUnits: 10,
   },
   sim: {
     id: "sim", name: "SIM & Identity Service", icon: "simcard", color: "teal", status: "Active", domain: "Security Services",
@@ -148,15 +323,181 @@ const SERVICES: Record<string, {
     desc: "SIM provisioning and identity management for devices and users.",
     overview: "Manages secure identity, authentication and SIM lifecycle for every device connecting to the network.",
     table: { "Service Type": "Customer Facing Service (CFS)", "Service Domain": "Security Services", "Lifecycle Status": "Active", "Availability": "99.9%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Centralised HSS/UDM-backed identity store", "Deployment Model": "Managed, multi-tenant", "Provisioning": "Bulk and API-driven", "Integration Method": "REST API + SCIM" },
+    features: ["Automated SIM lifecycle management", "Multi-factor device authentication", "Bulk provisioning and de-provisioning", "Real-time identity revocation"],
+    serviceLevels: { "Availability SLA": "99.9%", "Response Time": "< 30 min (P1)", "Resolution Time": "< 4 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["Managed Firewall Service"],
+    apis: [{ name: "POST /identity/sims", desc: "Provision a new SIM/identity profile." }, { name: "DELETE /identity/sims/{id}", desc: "Revoke a device identity." }],
+    coverage: ["All connected sites and devices", "Roaming identity federation available"],
+    security: ["Mutual authentication for every device", "Encrypted credential storage", "Continuous anomaly monitoring on identities"],
+    pricing: { model: "Subscription per identity", monthlyCost: 900, unit: "per 100 identities" },
+    relatedServices: ["Managed Firewall Service", "5G Radio Access Service"],
+    relatedAssets: ["Identity Provisioning Guide", "SIM Lifecycle Policy"],
+    resourceUnits: 6,
+  },
+  firewall: {
+    id: "firewall", name: "Managed Firewall Service", icon: "shield", color: "red", status: "Active", domain: "Security Services",
+    badges: [["Security", "red"], ["Managed", "navy"]],
+    desc: "Perimeter and internal traffic protection with continuously updated threat intelligence.",
+    overview: "Provides managed next-generation firewall capabilities including intrusion prevention and traffic inspection.",
+    table: { "Service Type": "Customer Facing Service (CFS)", "Service Domain": "Security Services", "Lifecycle Status": "Active", "Availability": "99.95%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Next-generation firewall (NGFW)", "Deployment Model": "Physical, virtual or cloud-hosted", "Threat Intelligence": "Continuously updated feeds", "Integration Method": "Syslog / REST API" },
+    features: ["Deep packet inspection and IPS", "Application-aware policy enforcement", "Automated threat intelligence updates", "Centralised policy management across sites"],
+    serviceLevels: { "Availability SLA": "99.95%", "Response Time": "< 15 min (P1)", "Resolution Time": "< 4 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["SIM & Identity Service", "Monitoring & Observability Service"],
+    apis: [{ name: "GET /firewall/policies", desc: "List active firewall policies." }, { name: "POST /firewall/rules", desc: "Create or update a firewall rule." }],
+    coverage: ["Perimeter, branch and cloud edge deployment", "Zero-trust segmentation across sites"],
+    security: ["Intrusion prevention and detection", "Automated patching and CVE response", "24/7 security operations centre monitoring"],
+    pricing: { model: "Subscription per gateway", monthlyCost: 2200, unit: "per gateway" },
+    relatedServices: ["SIM & Identity Service", "Network Management Service"],
+    relatedAssets: ["Firewall Policy Baseline", "Security Onboarding Checklist"],
+    resourceUnits: 14,
+  },
+  sdwanSvc: {
+    id: "sdwanSvc", name: "SD-WAN Connectivity Service", icon: "route", color: "purple", status: "Active", domain: "Connectivity Services",
+    badges: [["Connectivity", "blue"], ["SD-WAN", "purple"]],
+    desc: "Application-aware WAN connectivity across broadband, MPLS and cellular links.",
+    overview: "Delivers centrally orchestrated, secure connectivity between sites with dynamic path selection.",
+    table: { "Service Type": "Customer Facing Service (CFS)", "Service Domain": "Connectivity Services", "Lifecycle Status": "Active", "Availability": "99.9%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Software-defined overlay", "Deployment Model": "Zero-touch provisioned edge appliance", "Transport": "Broadband, MPLS, LTE/5G", "Integration Method": "Vendor SD-WAN controller API" },
+    features: ["Dynamic path selection by application", "Zero-touch site provisioning", "Integrated encryption across all transports", "Centralised orchestration dashboard"],
+    serviceLevels: { "Availability SLA": "99.9%", "Response Time": "< 30 min (P1)", "Resolution Time": "< 4 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["Cloud Connect Service", "Managed Firewall Service"],
+    apis: [{ name: "GET /sdwan/sites/{id}/health", desc: "Retrieve link health for a site." }, { name: "POST /sdwan/policies", desc: "Apply an application routing policy." }],
+    coverage: ["Nationwide broadband and LTE/5G footprint", "Global MPLS partner network"],
+    security: ["IPsec encryption across all overlay tunnels", "Segmented traffic per business unit", "Integrated firewall enforcement"],
+    pricing: { model: "Subscription per site", monthlyCost: 650, unit: "per site" },
+    relatedServices: ["Cloud Connect Service", "Managed Firewall Service"],
+    relatedAssets: ["SD-WAN Site Rollout Guide", "Application Policy Templates"],
+    resourceUnits: 8,
+  },
+  cloudConnectSvc: {
+    id: "cloudConnectSvc", name: "Cloud Connect Service", icon: "globe", color: "blue", status: "Active", domain: "Connectivity Services",
+    badges: [["Connectivity", "blue"], ["Cloud", "teal"]],
+    desc: "Private, dedicated connectivity from enterprise sites directly into major cloud platforms.",
+    overview: "Bypasses the public internet with dedicated circuits into hyperscale cloud on-ramps for predictable performance.",
+    table: { "Service Type": "Resource Facing Service (RFS)", "Service Domain": "Connectivity Services", "Lifecycle Status": "Active", "Availability": "99.99%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Dedicated private circuits (Layer 2/3)", "Deployment Model": "Direct cloud on-ramp", "Cloud Providers": "AWS, Azure, Google Cloud", "Integration Method": "BGP peering / cloud provider APIs" },
+    features: ["Dedicated, non-internet-routed circuits", "Multi-cloud on-ramp from one connection", "Redundant diverse-path options", "Usage-based egress cost optimisation"],
+    serviceLevels: { "Availability SLA": "99.99%", "Response Time": "< 15 min (P1)", "Resolution Time": "< 2 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["Edge Compute Service", "Managed Firewall Service"],
+    apis: [{ name: "GET /cloudconnect/circuits/{id}", desc: "Retrieve circuit status and throughput." }, { name: "POST /cloudconnect/peering", desc: "Configure BGP peering to a cloud provider." }],
+    coverage: ["Direct on-ramps to major EU cloud regions", "Cross-border diverse routing available"],
+    security: ["Private, non-internet-routed paths", "Encrypted peering options", "Traffic isolation per cloud provider"],
+    pricing: { model: "Subscription per circuit", monthlyCost: 2600, unit: "per circuit" },
+    relatedServices: ["SD-WAN Connectivity Service", "Cloud Hosting Service"],
+    relatedAssets: ["Cloud On-Ramp Reference Architecture", "Egress Cost Calculator"],
+    resourceUnits: 12,
+  },
+  edgeCompute: {
+    id: "edgeCompute", name: "Edge Compute Service", icon: "server", color: "navy", status: "Active", domain: "Compute Services",
+    badges: [["Compute", "navy"], ["Edge", "teal"]],
+    desc: "Low-latency compute capacity deployed close to where data is generated.",
+    overview: "Runs latency-sensitive applications and analytics workloads at the network edge, close to devices and sites.",
+    table: { "Service Type": "Resource Facing Service (RFS)", "Service Domain": "Compute Services", "Lifecycle Status": "Active", "Availability": "99.9%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Distributed edge nodes", "Deployment Model": "On-site, near-site or regional edge", "Workload Types": "Containers, VMs, ML inference", "Integration Method": "Kubernetes API / REST" },
+    features: ["Sub-10ms local processing latency", "Container and VM workload orchestration", "Local data processing for compliance", "Auto-scaling within edge site capacity"],
+    serviceLevels: { "Availability SLA": "99.9%", "Response Time": "< 30 min (P1)", "Resolution Time": "< 4 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["5G Core Network Service", "Cloud Hosting Service"],
+    apis: [{ name: "POST /edge/workloads", desc: "Deploy a workload to an edge node." }, { name: "GET /edge/nodes/{id}/capacity", desc: "Retrieve remaining compute capacity." }],
+    coverage: ["On-site edge nodes at customer premises", "Regional edge points of presence"],
+    security: ["Isolated workload namespaces", "Encrypted node-to-core communication", "Local data residency controls"],
+    pricing: { model: "Subscription per node", monthlyCost: 1900, unit: "per edge node" },
+    relatedServices: ["5G Core Network Service", "Virtual Machine Hosting Service"],
+    relatedAssets: ["Edge Deployment Guide", "Workload Sizing Calculator"],
+    resourceUnits: 20,
+  },
+  vmHosting: {
+    id: "vmHosting", name: "Virtual Machine Hosting Service", icon: "cpu", color: "purple", status: "Active", domain: "Compute Services",
+    badges: [["Compute", "navy"], ["Virtualisation", "purple"]],
+    desc: "On-demand virtual machines for enterprise workloads with flexible sizing.",
+    overview: "Provides managed virtual machine infrastructure with flexible compute, memory and storage configurations.",
+    table: { "Service Type": "Resource Facing Service (RFS)", "Service Domain": "Compute Services", "Lifecycle Status": "Active", "Availability": "99.9%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Hypervisor-based virtualisation", "Deployment Model": "Dedicated or shared host", "Sizing": "Configurable vCPU / RAM / storage", "Integration Method": "REST API / Terraform provider" },
+    features: ["Flexible VM sizing and templates", "Snapshot and clone management", "Automated patch management", "Live migration for maintenance windows"],
+    serviceLevels: { "Availability SLA": "99.9%", "Response Time": "< 30 min (P1)", "Resolution Time": "< 4 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["Cloud Hosting Service", "Cloud Backup & DR Service"],
+    apis: [{ name: "POST /vm/instances", desc: "Provision a new virtual machine." }, { name: "POST /vm/instances/{id}/snapshot", desc: "Create a VM snapshot." }],
+    coverage: ["Regional data centres across EU", "Dedicated host option per customer"],
+    security: ["Hypervisor-level isolation", "Encrypted virtual disks", "Role-based access to VM management"],
+    pricing: { model: "Usage-based", monthlyCost: 1100, unit: "per 10 vCPU" },
+    relatedServices: ["Cloud Hosting Service", "Edge Compute Service"],
+    relatedAssets: ["VM Sizing Guide", "Patch Management Policy"],
+    resourceUnits: 12,
+  },
+  networkMgmt: {
+    id: "networkMgmt", name: "Network Management Service", icon: "monitor", color: "navy", status: "Active", domain: "Management Services",
+    badges: [["Management", "navy"], ["Operations", "teal"]],
+    desc: "Centralised configuration, monitoring and lifecycle management for network infrastructure.",
+    overview: "Provides a single control point to configure, manage and maintain network elements across the estate.",
+    table: { "Service Type": "Customer Facing Service (CFS)", "Service Domain": "Management Services", "Lifecycle Status": "Active", "Availability": "99.9%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Centralised NMS platform", "Deployment Model": "Cloud-hosted control plane", "Configuration": "Template and policy-driven", "Integration Method": "NETCONF / REST API" },
+    features: ["Centralised configuration management", "Automated compliance and drift detection", "Change management workflows", "Multi-vendor device support"],
+    serviceLevels: { "Availability SLA": "99.9%", "Response Time": "< 30 min (P1)", "Resolution Time": "< 4 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["Monitoring & Observability Service", "Managed Firewall Service"],
+    apis: [{ name: "GET /management/devices", desc: "List managed network devices and status." }, { name: "POST /management/config/push", desc: "Push configuration to one or more devices." }],
+    coverage: ["Full managed network estate", "Multi-vendor device compatibility"],
+    security: ["Role-based administrative access", "Full audit trail of configuration changes", "Encrypted management-plane traffic"],
+    pricing: { model: "Subscription per managed device", monthlyCost: 400, unit: "per 10 devices" },
+    relatedServices: ["Monitoring & Observability Service", "Managed Firewall Service"],
+    relatedAssets: ["Configuration Standards Guide", "Change Management Process"],
+    resourceUnits: 9,
+  },
+  monitoring: {
+    id: "monitoring", name: "Monitoring & Observability Service", icon: "gauge", color: "orange", status: "Active", domain: "Management Services",
+    badges: [["Management", "navy"], ["Observability", "orange"]],
+    desc: "Real-time monitoring, alerting and analytics across network and cloud infrastructure.",
+    overview: "Aggregates telemetry across the estate to give operations teams real-time visibility and proactive alerting.",
+    table: { "Service Type": "Resource Facing Service (RFS)", "Service Domain": "Management Services", "Lifecycle Status": "Active", "Availability": "99.95%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Distributed telemetry collection + central analytics", "Deployment Model": "Cloud-hosted platform", "Data Retention": "13 months rolling", "Integration Method": "SNMP / Streaming Telemetry / REST" },
+    features: ["Real-time dashboards and alerting", "Anomaly detection on key metrics", "Custom SLA and threshold tracking", "Integration with ticketing and ITSM tools"],
+    serviceLevels: { "Availability SLA": "99.95%", "Response Time": "< 15 min (P1)", "Resolution Time": "< 2 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["Network Management Service"],
+    apis: [{ name: "GET /monitoring/metrics", desc: "Query time-series metrics for a resource." }, { name: "POST /monitoring/alerts/rules", desc: "Create a new alerting rule." }],
+    coverage: ["Full network, cloud and edge estate", "Custom dashboards per business unit"],
+    security: ["Read-only telemetry access by default", "Encrypted data in transit and at rest", "Configurable data retention policies"],
+    pricing: { model: "Subscription per monitored asset", monthlyCost: 300, unit: "per 10 assets" },
+    relatedServices: ["Network Management Service"],
+    relatedAssets: ["Alerting Runbook Template", "Dashboard Starter Pack"],
+    resourceUnits: 7,
+  },
+  support247: {
+    id: "support247", name: "24/7 Technical Support Service", icon: "headset", color: "teal", status: "Active", domain: "Support Services",
+    badges: [["Support", "teal"], ["24/7", "navy"]],
+    desc: "Round-the-clock technical support with defined response and resolution SLAs.",
+    overview: "Provides always-on access to technical specialists for incident management, troubleshooting and change requests.",
+    table: { "Service Type": "Customer Facing Service (CFS)", "Service Domain": "Support Services", "Lifecycle Status": "Active", "Availability": "100%", "Support": "24/7", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Tiered support desk (L1–L3)", "Deployment Model": "Follow-the-sun global coverage", "Escalation Path": "Defined per severity level", "Integration Method": "ITSM ticketing integration" },
+    features: ["24/7/365 multilingual support desk", "Defined response & resolution SLAs by severity", "Dedicated technical account manager option", "Proactive incident notifications"],
+    serviceLevels: { "Availability SLA": "100%", "Response Time": "< 15 min (P1)", "Resolution Time": "< 4 hrs (P1)", "Support Hours": "24/7" },
+    dependencies: ["Monitoring & Observability Service"],
+    apis: [{ name: "POST /support/tickets", desc: "Raise a new support ticket." }, { name: "GET /support/tickets/{id}", desc: "Retrieve ticket status and history." }],
+    coverage: ["Global follow-the-sun coverage", "Multilingual support desks"],
+    security: ["Verified caller/requester authentication", "Access-controlled ticketing system", "Confidentiality-bound support staff"],
+    pricing: { model: "Subscription", monthlyCost: 1200, unit: "per contract" },
+    relatedServices: ["Field Services & Maintenance"],
+    relatedAssets: ["Support SLA Handbook", "Escalation Matrix"],
+    resourceUnits: 5,
+  },
+  fieldServices: {
+    id: "fieldServices", name: "Field Services & Maintenance", icon: "building", color: "navy", status: "Active", domain: "Support Services",
+    badges: [["Support", "teal"], ["On-site", "navy"]],
+    desc: "On-site installation, maintenance and repair delivered by certified field engineers.",
+    overview: "Provides certified field engineers for installation, preventive maintenance and on-site incident resolution.",
+    table: { "Service Type": "Customer Facing Service (CFS)", "Service Domain": "Support Services", "Lifecycle Status": "Active", "Availability": "N/A", "Support": "Business hours + on-call", "Delivery Model": "Managed Service" },
+    technicalDetails: { "Architecture": "Regional field engineer network", "Deployment Model": "Scheduled and on-call dispatch", "Coverage Model": "SLA-backed site visit windows", "Integration Method": "Dispatch & scheduling API" },
+    features: ["Certified engineers for install & maintenance", "Scheduled preventive maintenance visits", "SLA-backed on-site response windows", "Spare parts logistics management"],
+    serviceLevels: { "Availability SLA": "N/A", "Response Time": "< 4 hrs (P1, metro areas)", "Resolution Time": "< 8 hrs (P1)", "Support Hours": "Business hours + on-call" },
+    dependencies: ["24/7 Technical Support Service"],
+    apis: [{ name: "POST /field/visits", desc: "Schedule a field engineer site visit." }, { name: "GET /field/visits/{id}", desc: "Track visit status and ETA." }],
+    coverage: ["Nationwide field engineer network", "Priority dispatch in metro areas"],
+    security: ["Background-checked field engineers", "Site access audit logging", "Chain-of-custody for hardware swaps"],
+    pricing: { model: "Subscription + call-out fee", monthlyCost: 800, unit: "per site" },
+    relatedServices: ["24/7 Technical Support Service"],
+    relatedAssets: ["Field Engineer SLA Sheet", "Spare Parts Catalogue"],
+    resourceUnits: 4,
   },
 };
-
-const DEPENDENCIES = [
-  { name: "SIM & Identity Service", icon: "simcard", color: "teal" },
-  { name: "Edge Compute Service", icon: "server", color: "blue" },
-  { name: "Security Service", icon: "shield", color: "red" },
-  { name: "Monitoring Service", icon: "monitor", color: "purple" },
-];
 
 const RECS = [
   {
@@ -195,6 +536,68 @@ const QUESTIONS = [
   { key: "delivery" as keyof Readiness, title: "Delivery approach agreed?", sub: "Has the best approach to deliver value been chosen (PoC, MVP, Pilot, or Full Solution)?", failPhase: "plan" },
   { key: "budget" as keyof Readiness, title: "Budget & sponsor approved?", sub: "Is there allocated budget and executive sponsorship?", failPhase: "commit" },
 ];
+
+const PRODUCT_TABS = ["Overview", "Business Outcomes", "Features", "Use Cases", "Success Stories", "KPIs Improved", "Included Services", "Dependencies", "Commercial", "Delivery Info", "Related Assets"];
+const SERVICE_TABS = ["Overview", "Technical Details", "Features", "Service Levels", "Dependencies", "APIs & Interfaces", "Coverage", "Security", "Pricing", "Related Services", "Related Assets"];
+
+// ─── DASHBOARD DATA ────────────────────────────────────────────────────────
+const DEMAND_TREND = [
+  { month: "Jan", known: 14, guided: 9 },
+  { month: "Feb", known: 16, guided: 11 },
+  { month: "Mar", known: 15, guided: 14 },
+  { month: "Apr", known: 19, guided: 16 },
+  { month: "May", known: 22, guided: 18 },
+  { month: "Jun", known: 21, guided: 22 },
+  { month: "Jul", known: 25, guided: 24 },
+  { month: "Aug", known: 28, guided: 27 },
+];
+
+const TOP_PRODUCTS = [
+  { name: "Private 5G Network", count: 42 },
+  { name: "SD-WAN Connect", count: 35 },
+  { name: "Network Analytics", count: 27 },
+  { name: "Cloud Connect", count: 19 },
+];
+
+const CATEGORY_SPLIT = [
+  { name: "Network", value: 38 },
+  { name: "Cloud", value: 22 },
+  { name: "Security", value: 14 },
+  { name: "Connectivity", value: 12 },
+  { name: "AI & Automation", value: 9 },
+  { name: "Digital Services", value: 5 },
+];
+const PIE_COLORS = ["var(--red)", "var(--navy)", "var(--teal)", "var(--purple)", "var(--orange)", "var(--blue)"];
+
+const FUNNEL_STAGES = [
+  { label: "Discover", count: 120 },
+  { label: "Design", count: 95 },
+  { label: "Scope", count: 74 },
+  { label: "Plan", count: 58 },
+  { label: "Commit", count: 41 },
+  { label: "Handover", count: 33 },
+];
+
+const RECENT_DEMANDS = [
+  { ref: "PEGA-DEM-20481", name: "Private 5G — Manufacturing Site", phase: "Design", journey: "Known solution", date: "2 Aug 2026" },
+  { ref: "PEGA-DEM-20477", name: "SD-WAN rollout — Retail chain", phase: "Scope", journey: "AI guided", date: "1 Aug 2026" },
+  { ref: "PEGA-DEM-20465", name: "Network Analytics — Telco ops", phase: "Handover", journey: "Known solution", date: "30 Jul 2026" },
+  { ref: "PEGA-DEM-20459", name: "Cloud Connect — Financial services", phase: "Plan", journey: "AI guided", date: "29 Jul 2026" },
+  { ref: "PEGA-DEM-20452", name: "Private 5G — Logistics hub", phase: "Commit", journey: "Known solution", date: "27 Jul 2026" },
+];
+
+function defaultState(): AppState {
+  return {
+    screen: "landing",
+    journey: null,
+    productId: null,
+    serviceId: null,
+    recIdx: null,
+    deliveryOpt: null,
+    readiness: { problem: null, solution: null, requirements: null, delivery: null, budget: null },
+    selectedServices: Object.keys(SERVICES),
+  };
+}
 
 // ─── RAIL CONFIG ───────────────────────────────────────────────────────────
 const J1_STEPS: Screen[] = ["j1_catalogue", "j1_product", "j1_services", "j1_service", "j1_solution", "readiness", "final"];
@@ -279,7 +682,7 @@ function Btn({
 
 function KVTable({ data }: { data: Record<string, string> }) {
   return (
-    <div className="border border-[var(--line)] rounded-xl overflow-hidden">
+    <div className="border border-[var(--line)] rounded-xl overflow-hidden mb-5">
       {Object.entries(data).map(([k, v], i) => (
         <div key={i} className={`grid text-sm ${i < Object.keys(data).length - 1 ? "border-b border-[var(--line-soft)]" : ""}`} style={{ gridTemplateColumns: "180px 1fr" }}>
           <div className="px-3.5 py-2.5 text-[var(--muted-color)] font-semibold bg-[var(--surface-alt)] text-[0.83rem]">{k}</div>
@@ -290,13 +693,32 @@ function KVTable({ data }: { data: Record<string, string> }) {
   );
 }
 
-function SideList({ items, active }: { items: string[]; active: string }) {
+function BulletList({ items, icon = "checkCircle", color = "green" }: { items: string[]; icon?: string; color?: string }) {
+  return (
+    <div className="space-y-2 mb-5">
+      {items.map((item) => (
+        <div key={item} className="flex items-start gap-2.5 bg-white border border-[var(--line)] rounded-xl px-3.5 py-2.5">
+          <div className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5 ${COLOR_BG[color] || COLOR_BG.green}`}>
+            <Icon name={icon} className="!w-3 !h-3" />
+          </div>
+          <span className="text-[0.85rem] text-[var(--ink-2)] leading-snug">{item}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SideList({ items, active, onSelect }: { items: string[]; active: string; onSelect?: (item: string) => void }) {
   return (
     <div className="flex flex-col gap-0.5">
       {items.map((item) => (
-        <div key={item} className={`px-3 py-2 rounded-lg text-[0.84rem] cursor-default transition-colors ${item === active ? "bg-[var(--red-tint)] text-[var(--red-dark)] font-bold" : "text-[var(--ink-2)] hover:bg-[var(--surface-sunk)]"}`}>
+        <button
+          key={item}
+          onClick={() => onSelect?.(item)}
+          className={`w-full text-left bg-transparent border-0 px-3 py-2 rounded-lg text-[0.84rem] transition-colors ${item === active ? "bg-[var(--red-tint)] text-[var(--red-dark)] font-bold" : "text-[var(--ink-2)] hover:bg-[var(--surface-sunk)]"} ${onSelect ? "cursor-pointer" : "cursor-default"}`}
+        >
           {item}
-        </div>
+        </button>
       ))}
     </div>
   );
@@ -329,7 +751,7 @@ function PageTransition({ children, k }: { children: React.ReactNode; k: string 
 }
 
 // ─── TOP BAR ───────────────────────────────────────────────────────────────
-function Topbar({ state, onRestart }: { state: AppState; onRestart: () => void }) {
+function Topbar({ state, onRestart, onDashboard }: { state: AppState; onRestart: () => void; onDashboard: () => void }) {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[var(--line)] flex items-center justify-between gap-4 px-7 py-3.5">
       <div className="flex items-center gap-2.5">
@@ -353,6 +775,17 @@ function Topbar({ state, onRestart }: { state: AppState; onRestart: () => void }
             Customer / Requester
           </div>
         )}
+        {state.screen !== "dashboard" && (
+          <motion.button
+            onClick={onDashboard}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            className="flex items-center gap-1.5 text-[0.78rem] text-[var(--muted-color)] border border-[var(--line)] rounded-lg px-3 py-1.5 hover:border-[var(--faint)] hover:text-[var(--ink)] transition-colors"
+          >
+            <LayoutDashboard size={12} />
+            Insights
+          </motion.button>
+        )}
         {state.screen !== "landing" && (
           <motion.button
             onClick={onRestart}
@@ -371,7 +804,7 @@ function Topbar({ state, onRestart }: { state: AppState; onRestart: () => void }
 
 // ─── JOURNEY RAIL ──────────────────────────────────────────────────────────
 function JourneyRail({ state }: { state: AppState }) {
-  if (state.screen === "landing") return null;
+  if (state.screen === "landing" || state.screen === "dashboard") return null;
   const steps = state.journey === "known" ? J1_STEPS : J2_STEPS;
   const labels = state.journey === "known" ? J1_LABELS : J2_LABELS;
   const idx = steps.indexOf(state.screen);
@@ -539,13 +972,16 @@ function J1Catalogue({ onProduct }: { onProduct: (id: string) => void }) {
 }
 
 function J1Product({ p, onBack, onNext }: { p: typeof PRODUCTS[0]; onBack: () => void; onNext: () => void }) {
+  const [tab, setTab] = useState<string>("Overview");
+  const includedServices = p.services.map((id) => SERVICES[id]).filter(Boolean);
+
   return (
     <div className="max-w-[1180px] mx-auto">
       <button onClick={onBack} className="flex items-center gap-1.5 text-[0.84rem] text-[var(--muted-color)] hover:text-[var(--ink)] mb-4 transition-colors">
         <ArrowRight size={14} className="rotate-180" /> Back to catalogue
       </button>
       <div className="grid gap-6" style={{ gridTemplateColumns: "200px 1fr" }}>
-        <SideList items={["Overview", "Business Outcomes", "Features", "Use Cases", "Success Stories", "KPIs Improved", "Included Services", "Dependencies", "Commercial", "Delivery Info", "Related Assets"]} active="Overview" />
+        <SideList items={PRODUCT_TABS} active={tab} onSelect={setTab} />
         <div>
           <div className="flex gap-4 items-start mb-4">
             <IconBadge name={p.icon} color={p.color} size="lg" />
@@ -556,18 +992,87 @@ function J1Product({ p, onBack, onNext }: { p: typeof PRODUCTS[0]; onBack: () =>
             <Badge label="Available" color="green" />
           </div>
           <p className="text-[var(--muted-color)] text-[0.9rem] leading-relaxed max-w-2xl mb-5">{p.desc}</p>
-          <div className="text-[0.97rem] font-bold text-[var(--ink)] mb-3.5" style={{ fontFamily: "var(--font-display)" }}>Business Outcomes</div>
-          <div className="grid grid-cols-2 gap-3 mb-5">
-            {p.outcomes.map((o) => (
-              <div key={o.k} className="flex gap-3 items-start">
-                <IconBadge name={o.icon} color={o.color} size="sm" />
-                <div>
-                  <div className="text-[0.85rem] font-bold text-[var(--ink)]">{o.k}</div>
-                  <div className="text-[0.78rem] text-[var(--muted-color)]">{o.v}</div>
+
+          {tab === "Overview" && (
+            <KVTable data={{
+              "Category": p.category,
+              "Included Services": `${p.services.length} services`,
+              "Typical Lead Time": p.deliveryInfo["Typical Lead Time"],
+              "Pricing Model": p.commercial["Pricing Model"],
+            }} />
+          )}
+          {tab === "Business Outcomes" && (
+            <div className="grid grid-cols-2 gap-3 mb-5">
+              {p.outcomes.map((o) => (
+                <div key={o.k} className="flex gap-3 items-start bg-white border border-[var(--line)] rounded-xl p-4">
+                  <IconBadge name={o.icon} color={o.color} size="sm" />
+                  <div>
+                    <div className="text-[0.85rem] font-bold text-[var(--ink)]">{o.k}</div>
+                    <div className="text-[0.78rem] text-[var(--muted-color)]">{o.v}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {tab === "Features" && <BulletList items={p.features} />}
+          {tab === "Use Cases" && (
+            <div className="space-y-3 mb-5">
+              {p.useCases.map((u) => (
+                <div key={u.title} className="bg-white border border-[var(--line)] rounded-xl p-4">
+                  <div className="font-bold text-[0.9rem] text-[var(--ink)] mb-1">{u.title}</div>
+                  <div className="text-[0.83rem] text-[var(--muted-color)]">{u.desc}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {tab === "Success Stories" && (
+            <div className="bg-white border border-[var(--line)] rounded-2xl overflow-hidden grid mb-5" style={{ gridTemplateColumns: "180px 1fr" }}>
+              <div className="bg-gradient-to-br from-[var(--navy-tint)] to-[var(--teal-tint)] flex items-center justify-center min-h-[140px]">
+                <Factory size={40} className="text-[var(--navy)]" />
+              </div>
+              <div className="p-5">
+                <h3 className="text-[1rem] font-bold text-[var(--ink)]">{p.successStory.company}</h3>
+                <p className="text-[0.78rem] text-[var(--muted-color)] mt-1 mb-3">{p.successStory.blurb}</p>
+                <div className="grid grid-cols-4 gap-2">
+                  {p.successStory.stats.map(([num, lbl]) => (
+                    <div key={lbl} className="bg-[var(--surface-alt)] border border-[var(--line)] rounded-lg p-2.5 text-center">
+                      <div className="text-[1rem] font-bold text-[var(--red)]" style={{ fontFamily: "var(--font-display)" }}>{num}</div>
+                      <div className="text-[0.65rem] text-[var(--muted-color)] mt-0.5">{lbl}</div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          )}
+          {tab === "KPIs Improved" && (
+            <div className="grid grid-cols-2 gap-3 mb-5">
+              {p.kpis.map((k) => (
+                <div key={k.k} className="flex items-center justify-between bg-white border border-[var(--line)] rounded-xl p-3.5">
+                  <span className="text-[0.85rem] text-[var(--ink-2)] font-semibold">{k.k}</span>
+                  <span className="text-[0.85rem] font-bold text-[var(--green)]">{k.v}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {tab === "Included Services" && (
+            <div className="space-y-2 mb-5">
+              {includedServices.map((s) => (
+                <div key={s.id} className="flex items-center gap-3 bg-white border border-[var(--line)] rounded-xl p-3.5">
+                  <IconBadge name={s.icon} color={s.color} size="sm" />
+                  <div className="flex-1">
+                    <div className="text-[0.87rem] font-bold text-[var(--ink)]">{s.name}</div>
+                    <div className="text-[0.76rem] text-[var(--muted-color)]">{s.domain}</div>
+                  </div>
+                  <Badge label={s.status} color="green" />
+                </div>
+              ))}
+            </div>
+          )}
+          {tab === "Dependencies" && <BulletList items={p.dependencies} icon="link" color="navy" />}
+          {tab === "Commercial" && <KVTable data={p.commercial} />}
+          {tab === "Delivery Info" && <KVTable data={p.deliveryInfo} />}
+          {tab === "Related Assets" && <BulletList items={p.relatedAssets} icon="file" color="orange" />}
+
           <div className="flex gap-2.5 pt-4 border-t border-[var(--line)]">
             <Btn variant="secondary"><Layers size={15} /> Compare</Btn>
             <Btn variant="secondary"><Sparkles size={15} /> Ask AI</Btn>
@@ -579,59 +1084,113 @@ function J1Product({ p, onBack, onNext }: { p: typeof PRODUCTS[0]; onBack: () =>
   );
 }
 
-function J1Services({ p, onService, onBack }: { p: typeof PRODUCTS[0]; onService: (id: string) => void; onBack: () => void }) {
-  const svcs = p.services.map((id) => SERVICES[id]);
+function J1Services({
+  selectedServices, onToggle, onService, onNext, onSelectAll, onClearAll,
+}: {
+  selectedServices: string[];
+  onToggle: (id: string) => void;
+  onService: (id: string) => void;
+  onNext: () => void;
+  onSelectAll: () => void;
+  onClearAll: () => void;
+}) {
+  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [activeDomain, setActiveDomain] = useState(SERVICE_DOMAINS[0]);
+
+  const scrollToDomain = (domain: string) => {
+    setActiveDomain(domain);
+    sectionRefs.current[domain]?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const allServices = Object.values(SERVICES);
+  const total = allServices.length;
+  const selectedCount = selectedServices.length;
+
   return (
     <div className="max-w-[1180px] mx-auto">
       <div className="mb-5">
         <div className="text-[0.72rem] font-bold tracking-[0.09em] text-[var(--red)] uppercase mb-1.5">Step 2 · Service Catalogue</div>
-        <h2 className="text-[1.7rem] font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>Services behind {p.name}</h2>
-        <p className="text-[var(--muted-color)] text-[0.93rem] mt-1">Every product is delivered as a composition of catalogue services. Pick one to see its full profile.</p>
+        <h2 className="text-[1.7rem] font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>Build your solution from our services</h2>
+        <p className="text-[var(--muted-color)] text-[0.93rem] mt-1">All catalogue services are pre-selected. Untick anything you don&apos;t need, or open a service to see its full profile.</p>
       </div>
       <div className="grid gap-5" style={{ gridTemplateColumns: "200px 1fr" }}>
-        <SideList items={SERVICE_DOMAINS} active="Network Services" />
+        <SideList items={SERVICE_DOMAINS} active={activeDomain} onSelect={scrollToDomain} />
         <div>
-          <div className="flex gap-2.5 mb-4">
+          <div className="flex gap-2.5 mb-4 items-center">
             <div className="flex-1 flex items-center gap-2 border border-[var(--line)] rounded-xl px-3.5 py-2.5 text-[var(--faint)] bg-white text-[0.85rem]">
               <Search size={15} /> Search services…
             </div>
+            <span className="text-[0.8rem] font-semibold text-[var(--ink-2)] whitespace-nowrap">{selectedCount} of {total} selected</span>
+            <button onClick={selectedCount === total ? onClearAll : onSelectAll} className="text-[0.8rem] font-bold text-[var(--red)] whitespace-nowrap hover:underline">
+              {selectedCount === total ? "Clear all" : "Select all"}
+            </button>
           </div>
-          {svcs.map((s) => (
-            <motion.div
-              key={s.id}
-              whileHover={{ y: -2, boxShadow: "0 6px 20px rgba(20,22,26,0.07)" }}
-              whileTap={{ scale: 0.99 }}
-              onClick={() => onService(s.id)}
-              className="flex items-center gap-4 bg-white border border-[var(--line)] rounded-xl p-4 mb-2.5 cursor-pointer group"
-            >
-              <IconBadge name={s.icon} color={s.color} />
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-[0.97rem] font-bold text-[var(--ink)]">{s.name}</h3>
-                  <Badge label={s.status} color="green" />
+
+          {SERVICE_DOMAINS.map((domain) => {
+            const svcs = allServices.filter((s) => s.domain === domain);
+            if (!svcs.length) return null;
+            return (
+              <div key={domain} ref={(el) => { sectionRefs.current[domain] = el; }} className="mb-6 scroll-mt-24">
+                <h3 className="text-[0.85rem] font-bold text-[var(--ink-2)] uppercase tracking-wide mb-2.5">{domain}</h3>
+                <div className="space-y-2.5">
+                  {svcs.map((s) => {
+                    const checked = selectedServices.includes(s.id);
+                    return (
+                      <motion.div
+                        key={s.id}
+                        whileHover={{ y: -2, boxShadow: "0 6px 20px rgba(20,22,26,0.07)" }}
+                        className={`flex items-center gap-4 bg-white border border-[var(--line)] rounded-xl p-4 transition-opacity ${checked ? "" : "opacity-55"}`}
+                      >
+                        <button
+                          onClick={() => onToggle(s.id)}
+                          aria-label={checked ? `Remove ${s.name}` : `Add ${s.name}`}
+                          className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-colors ${checked ? "bg-[var(--red)] border-[var(--red)] text-white" : "border-[var(--line)] bg-white"}`}
+                        >
+                          {checked && <Check size={13} />}
+                        </button>
+                        <IconBadge name={s.icon} color={s.color} />
+                        <div className="flex-1 cursor-pointer" onClick={() => onService(s.id)}>
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-[0.97rem] font-bold text-[var(--ink)]">{s.name}</h3>
+                            <Badge label={s.status} color="green" />
+                          </div>
+                          <p className="text-[0.8rem] text-[var(--muted-color)] mt-0.5">{s.desc}</p>
+                        </div>
+                        <button onClick={() => onService(s.id)} className="text-[0.8rem] font-bold text-[var(--red)] flex items-center gap-1 flex-shrink-0 hover:gap-2 transition-all">
+                          View details <ChevronRight size={13} />
+                        </button>
+                      </motion.div>
+                    );
+                  })}
                 </div>
-                <p className="text-[0.8rem] text-[var(--muted-color)] mt-0.5">{s.desc}</p>
               </div>
-              <div className="text-[0.8rem] font-bold text-[var(--red)] flex items-center gap-1 flex-shrink-0 group-hover:gap-2 transition-all">
-                View details <ChevronRight size={13} />
-              </div>
-            </motion.div>
-          ))}
-          <p className="text-[0.78rem] text-[var(--muted-color)] mt-2">Showing 1–{svcs.length} of {svcs.length} services</p>
+            );
+          })}
+
+          <div className="flex justify-between items-center gap-2.5 pt-4 mt-2 border-t border-[var(--line)]">
+            <span className="text-[0.8rem] text-[var(--muted-color)]">{selectedCount} service{selectedCount === 1 ? "" : "s"} selected across {SERVICE_DOMAINS.length} domains</span>
+            <div className="flex gap-2.5">
+              <Btn variant="secondary"><Sparkles size={15} /> Ask AI</Btn>
+              <Btn onClick={onNext} disabled={selectedCount === 0}>Next <ArrowRight size={15} /></Btn>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function J1Service({ s, onBack, onNext }: { s: typeof SERVICES[string]; onBack: () => void; onNext: () => void }) {
+function J1Service({ s, selected, onToggle, onBack }: {
+  s: typeof SERVICES[string]; selected: boolean; onToggle: () => void; onBack: () => void;
+}) {
+  const [tab, setTab] = useState<string>("Overview");
   return (
     <div className="max-w-[1180px] mx-auto">
       <button onClick={onBack} className="flex items-center gap-1.5 text-[0.84rem] text-[var(--muted-color)] hover:text-[var(--ink)] mb-4 transition-colors">
         <ArrowRight size={14} className="rotate-180" /> Back to services
       </button>
       <div className="grid gap-6" style={{ gridTemplateColumns: "200px 1fr" }}>
-        <SideList items={["Overview", "Technical Details", "Features", "Service Levels", "Dependencies", "APIs & Interfaces", "Coverage", "Security", "Pricing", "Related Services", "Related Assets"]} active="Overview" />
+        <SideList items={SERVICE_TABS} active={tab} onSelect={setTab} />
         <div>
           <div className="flex gap-4 items-start mb-4">
             <IconBadge name={s.icon} color={s.color} size="lg" />
@@ -642,12 +1201,47 @@ function J1Service({ s, onBack, onNext }: { s: typeof SERVICES[string]; onBack: 
             <Badge label={s.status} color="green" />
           </div>
           <p className="text-[var(--muted-color)] text-[0.9rem] leading-relaxed max-w-2xl mb-5">{s.overview}</p>
-          <div className="text-[0.97rem] font-bold text-[var(--ink)] mb-3" style={{ fontFamily: "var(--font-display)" }}>Service Profile</div>
-          <KVTable data={s.table} />
+
+          {tab === "Overview" && <KVTable data={s.table} />}
+          {tab === "Technical Details" && <KVTable data={s.technicalDetails} />}
+          {tab === "Features" && <BulletList items={s.features} />}
+          {tab === "Service Levels" && <KVTable data={s.serviceLevels} />}
+          {tab === "Dependencies" && <BulletList items={s.dependencies} icon="link" color="navy" />}
+          {tab === "APIs & Interfaces" && (
+            <div className="space-y-2 mb-5">
+              {s.apis.map((a) => (
+                <div key={a.name} className="bg-white border border-[var(--line)] rounded-xl p-3.5">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Icon name="plug" className="text-[var(--navy)]" />
+                    <span className="font-bold text-[0.85rem] text-[var(--ink)]" style={{ fontFamily: "var(--font-mono)" }}>{a.name}</span>
+                  </div>
+                  <div className="text-[0.8rem] text-[var(--muted-color)]">{a.desc}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {tab === "Coverage" && <BulletList items={s.coverage} icon="pin" color="blue" />}
+          {tab === "Security" && <BulletList items={s.security} icon="lock" color="red" />}
+          {tab === "Pricing" && (
+            <div className="bg-white border border-[var(--line)] rounded-xl p-5 mb-5 flex items-center justify-between">
+              <div>
+                <div className="text-[0.78rem] text-[var(--muted-color)] mb-1">{s.pricing.model}</div>
+                <div className="text-[1.4rem] font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>
+                  €{s.pricing.monthlyCost.toLocaleString()} <span className="text-[0.8rem] font-normal text-[var(--muted-color)]">/ {s.pricing.unit}</span>
+                </div>
+              </div>
+              <IconBadge name="euro" color="green" size="lg" />
+            </div>
+          )}
+          {tab === "Related Services" && <BulletList items={s.relatedServices} icon="link" color="purple" />}
+          {tab === "Related Assets" && <BulletList items={s.relatedAssets} icon="file" color="orange" />}
+
           <div className="flex gap-2.5 pt-5 mt-5 border-t border-[var(--line)]">
             <Btn variant="secondary"><Link size={15} /> View APIs</Btn>
             <Btn variant="secondary"><Sparkles size={15} /> Ask AI</Btn>
-            <Btn onClick={onNext}>Add to Solution <ArrowRight size={15} /></Btn>
+            <Btn variant={selected ? "secondary" : "primary"} onClick={onToggle}>
+              {selected ? <><Check size={15} /> Included in Solution</> : <>Add to Solution <ArrowRight size={15} /></>}
+            </Btn>
           </div>
         </div>
       </div>
@@ -655,13 +1249,26 @@ function J1Service({ s, onBack, onNext }: { s: typeof SERVICES[string]; onBack: 
   );
 }
 
-function J1Solution({ p, s, onNext }: { p: typeof PRODUCTS[0]; s: typeof SERVICES[string]; onNext: () => void }) {
+function J1Solution({ p, services, onNext }: {
+  p: typeof PRODUCTS[0]; services: typeof SERVICES[string][]; onNext: () => void;
+}) {
+  const totalCost = services.reduce((sum, s) => sum + s.pricing.monthlyCost, 0);
+  const totalResources = services.reduce((sum, s) => sum + s.resourceUnits, 0);
+  const domainsCovered = new Set(services.map((s) => s.domain)).size;
+
+  const depNames = Array.from(new Set(services.flatMap((s) => s.dependencies)))
+    .filter((name) => !services.some((sv) => sv.name === name))
+    .slice(0, 4);
+
+  const chainServices = services.slice(0, 6);
+  const extraCount = services.length - chainServices.length;
   const chain = [
     { label: "Customer Devices", icon: "laptop" },
-    { label: s.name, icon: s.icon },
-    ...(s.id === "radio" ? [{ label: "5G Core Network Service", icon: "server" }] : []),
+    ...chainServices.map((s) => ({ label: s.name, icon: s.icon })),
+    ...(extraCount > 0 ? [{ label: `+${extraCount} more services`, icon: "layers" }] : []),
     { label: "Internet / Private Network", icon: "globe" },
   ];
+
   return (
     <div className="max-w-[1180px] mx-auto">
       <div className="mb-5">
@@ -669,15 +1276,31 @@ function J1Solution({ p, s, onNext }: { p: typeof PRODUCTS[0]; s: typeof SERVICE
         <h2 className="text-[1.7rem] font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>{p.name} — Solution View</h2>
         <p className="text-[var(--muted-color)] text-[0.93rem] mt-1">End-to-end solution composed of products and services.</p>
       </div>
+
+      <div className="grid grid-cols-4 gap-3 mb-5">
+        {[
+          { icon: "checkCircle", label: "Services Selected", value: `${services.length}`, color: "red" },
+          { icon: "euro", label: "Estimated Monthly Cost", value: `€${totalCost.toLocaleString()}`, color: "green" },
+          { icon: "boxes", label: "Total Resource Units", value: `${totalResources}`, color: "navy" },
+          { icon: "layers", label: "Domains Covered", value: `${domainsCovered} of ${SERVICE_DOMAINS.length}`, color: "purple" },
+        ].map((stat) => (
+          <div key={stat.label} className="bg-white border border-[var(--line)] rounded-xl p-4">
+            <IconBadge name={stat.icon} color={stat.color} size="sm" />
+            <div className="text-[1.15rem] font-bold text-[var(--ink)] mt-2.5" style={{ fontFamily: "var(--font-display)" }}>{stat.value}</div>
+            <div className="text-[0.74rem] text-[var(--muted-color)] mt-0.5">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+
       <div className="bg-white border border-[var(--line)] rounded-xl p-8">
         <div className="flex items-center gap-4 flex-wrap justify-center mb-8">
           {chain.map((n, i) => (
-            <div key={n.label} className="flex items-center gap-4">
+            <div key={`${n.label}-${i}`} className="flex items-center gap-4">
               {i > 0 && <ArrowRight size={16} className="text-[var(--faint)]" />}
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.1 }}
+                transition={{ delay: i * 0.06 }}
                 className="text-center w-36"
               >
                 <div className="w-11 h-11 rounded-xl bg-[var(--surface-alt)] border border-[var(--line)] text-[var(--ink-2)] flex items-center justify-center mx-auto mb-2">
@@ -688,20 +1311,25 @@ function J1Solution({ p, s, onNext }: { p: typeof PRODUCTS[0]; s: typeof SERVICE
             </div>
           ))}
         </div>
-        <div className="border-t border-dashed border-[var(--line)] pt-5">
-          <p className="text-[0.8rem] font-bold text-[var(--ink-2)] mb-3">Composed with:</p>
-          <div className="grid grid-cols-4 gap-2.5">
-            {DEPENDENCIES.map((d) => (
-              <div key={d.name} className="flex items-center gap-2.5 bg-[var(--surface-alt)] border border-[var(--line)] rounded-xl p-3">
-                <IconBadge name={d.icon} color={d.color} size="sm" />
-                <span className="text-[0.78rem] font-semibold text-[var(--ink-2)]">{d.name}</span>
-              </div>
-            ))}
+        {depNames.length > 0 && (
+          <div className="border-t border-dashed border-[var(--line)] pt-5">
+            <p className="text-[0.8rem] font-bold text-[var(--ink-2)] mb-3">Composed with:</p>
+            <div className="grid grid-cols-4 gap-2.5">
+              {depNames.map((name) => {
+                const match = Object.values(SERVICES).find((sv) => sv.name === name);
+                return (
+                  <div key={name} className="flex items-center gap-2.5 bg-[var(--surface-alt)] border border-[var(--line)] rounded-xl p-3">
+                    <IconBadge name={match?.icon || "link"} color={match?.color || "navy"} size="sm" />
+                    <span className="text-[0.78rem] font-semibold text-[var(--ink-2)]">{name}</span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </div>
       <div className="flex justify-between items-center mt-6 pt-5 border-t border-[var(--line)]">
-        <span className="text-[0.8rem] text-[var(--muted-color)]">Solution composed of 1 product · {p.services.length} services</span>
+        <span className="text-[0.8rem] text-[var(--muted-color)]">Solution composed of 1 product · {services.length} services</span>
         <Btn onClick={onNext}>Continue to Readiness Check <ArrowRight size={15} /></Btn>
       </div>
     </div>
@@ -1364,9 +1992,149 @@ function Final({ readiness }: { readiness: AppState["readiness"] }) {
   );
 }
 
+// ─── DASHBOARD ─────────────────────────────────────────────────────────────
+function StatCard({ icon, label, value, sub, color }: { icon: string; label: string; value: string; sub?: string; color: string }) {
+  return (
+    <div className="bg-white border border-[var(--line)] rounded-xl p-4">
+      <IconBadge name={icon} color={color} size="sm" />
+      <div className="text-[1.4rem] font-bold text-[var(--ink)] mt-2.5" style={{ fontFamily: "var(--font-display)" }}>{value}</div>
+      <div className="text-[0.78rem] text-[var(--muted-color)] mt-0.5">{label}</div>
+      {sub && <div className="text-[0.72rem] text-[var(--green)] font-semibold mt-1">{sub}</div>}
+    </div>
+  );
+}
+
+function Dashboard({ onBack }: { onBack: () => void }) {
+  const totalDemands = DEMAND_TREND.reduce((sum, m) => sum + m.known + m.guided, 0);
+  const lastMonth = DEMAND_TREND[DEMAND_TREND.length - 1];
+  const prevMonth = DEMAND_TREND[DEMAND_TREND.length - 2];
+  const momGrowth = Math.round((((lastMonth.known + lastMonth.guided) - (prevMonth.known + prevMonth.guided)) / (prevMonth.known + prevMonth.guided)) * 100);
+  const conversionRate = Math.round((FUNNEL_STAGES[FUNNEL_STAGES.length - 1].count / FUNNEL_STAGES[0].count) * 100);
+  const maxFunnel = FUNNEL_STAGES[0].count;
+
+  return (
+    <div className="max-w-[1180px] mx-auto">
+      <button onClick={onBack} className="flex items-center gap-1.5 text-[0.84rem] text-[var(--muted-color)] hover:text-[var(--ink)] mb-4 transition-colors">
+        <ArrowRight size={14} className="rotate-180" /> Back
+      </button>
+      <div className="mb-6">
+        <div className="text-[0.72rem] font-bold tracking-[0.09em] text-[var(--red)] uppercase mb-1.5 flex items-center gap-1.5">
+          <TrendingUp size={13} /> Insights Dashboard
+        </div>
+        <h2 className="text-[1.7rem] font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>Demand trend insights</h2>
+        <p className="text-[var(--muted-color)] text-[0.93rem] mt-1 max-w-xl">
+          A live view of how demand is flowing through discovery, catalogue browsing and AI qualification — before it reaches Pega.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-4 gap-3 mb-5">
+        <StatCard icon="activity" label="Total demands (8 mo)" value={`${totalDemands}`} sub={`+${momGrowth}% vs last month`} color="red" />
+        <StatCard icon="checkCircle" label="Conversion to handover" value={`${conversionRate}%`} color="green" />
+        <StatCard icon="gauge" label="Avg readiness score" value="82%" color="teal" />
+        <StatCard icon="clock" label="Avg time to route" value="4.2 days" color="navy" />
+      </div>
+
+      <div className="grid gap-3 mb-3" style={{ gridTemplateColumns: "1.6fr 1fr" }}>
+        <div className="bg-white border border-[var(--line)] rounded-xl p-5">
+          <h4 className="text-[0.9rem] font-bold text-[var(--ink)] mb-1">Demand volume by month</h4>
+          <p className="text-[0.76rem] text-[var(--muted-color)] mb-3">Known-solution vs AI-guided journeys</p>
+          <div style={{ height: 240 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={DEMAND_TREND} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--line-soft)" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-color)" }} axisLine={{ stroke: "var(--line)" }} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: "var(--muted-color)" }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 10, border: "1px solid var(--line)", fontSize: 12 }} />
+                <Area type="monotone" dataKey="known" name="Known solution" stackId="1" stroke="var(--red)" fill="var(--red-tint)" strokeWidth={2} />
+                <Area type="monotone" dataKey="guided" name="AI guided" stackId="1" stroke="var(--navy)" fill="var(--navy-tint)" strokeWidth={2} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div className="bg-white border border-[var(--line)] rounded-xl p-5">
+          <h4 className="text-[0.9rem] font-bold text-[var(--ink)] mb-1">Demand by category</h4>
+          <p className="text-[0.76rem] text-[var(--muted-color)] mb-3">Share of total demand</p>
+          <div style={{ height: 240 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={CATEGORY_SPLIT} dataKey="value" nameKey="name" innerRadius={48} outerRadius={78} paddingAngle={2}>
+                  {CATEGORY_SPLIT.map((entry, i) => <Cell key={entry.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                </Pie>
+                <Tooltip contentStyle={{ borderRadius: 10, border: "1px solid var(--line)", fontSize: 12 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2">
+            {CATEGORY_SPLIT.map((c, i) => (
+              <div key={c.name} className="flex items-center gap-1.5 text-[0.74rem] text-[var(--ink-2)]">
+                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
+                {c.name} <span className="text-[var(--muted-color)]">· {c.value}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-3 mb-3" style={{ gridTemplateColumns: "1fr 1.3fr" }}>
+        <div className="bg-white border border-[var(--line)] rounded-xl p-5">
+          <h4 className="text-[0.9rem] font-bold text-[var(--ink)] mb-3">Top requested solutions</h4>
+          <div style={{ height: 200 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={TOP_PRODUCTS} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
+                <XAxis type="number" tick={{ fontSize: 11, fill: "var(--muted-color)" }} axisLine={false} tickLine={false} />
+                <YAxis dataKey="name" type="category" width={130} tick={{ fontSize: 11, fill: "var(--ink-2)" }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 10, border: "1px solid var(--line)", fontSize: 12 }} />
+                <Bar dataKey="count" fill="var(--red)" radius={[0, 6, 6, 0]} barSize={16} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div className="bg-white border border-[var(--line)] rounded-xl p-5">
+          <h4 className="text-[0.9rem] font-bold text-[var(--ink)] mb-3">Delivery funnel — demands by phase</h4>
+          <div className="space-y-2.5">
+            {FUNNEL_STAGES.map((f) => (
+              <div key={f.label} className="flex items-center gap-3">
+                <span className="text-[0.78rem] text-[var(--ink-2)] font-semibold w-20 flex-shrink-0">{f.label}</span>
+                <div className="flex-1 h-4 bg-[var(--line-soft)] rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full bg-[var(--red)] rounded-full"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(f.count / maxFunnel) * 100}%` }}
+                    transition={{ duration: 0.8, ease: "easeOut" }}
+                  />
+                </div>
+                <span className="text-[0.78rem] font-bold text-[var(--ink)] w-8 text-right flex-shrink-0">{f.count}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white border border-[var(--line)] rounded-xl overflow-hidden">
+        <div className="px-5 pt-4 pb-3">
+          <h4 className="text-[0.9rem] font-bold text-[var(--ink)]">Recent demands</h4>
+        </div>
+        <div className="grid text-[0.78rem] font-bold text-[var(--muted-color)] px-5 py-2 border-t border-b border-[var(--line)] bg-[var(--surface-alt)]" style={{ gridTemplateColumns: "140px 1.5fr 110px 130px 100px" }}>
+          <div>Reference</div><div>Demand</div><div>Phase</div><div>Journey</div><div>Date</div>
+        </div>
+        {RECENT_DEMANDS.map((d, i) => (
+          <div key={d.ref} className={`grid text-[0.83rem] px-5 py-2.5 items-center ${i < RECENT_DEMANDS.length - 1 ? "border-b border-[var(--line-soft)]" : ""}`} style={{ gridTemplateColumns: "140px 1.5fr 110px 130px 100px" }}>
+            <div className="text-[var(--muted-color)]" style={{ fontFamily: "var(--font-mono)", fontSize: "0.74rem" }}>{d.ref}</div>
+            <div className="text-[var(--ink)] font-semibold">{d.name}</div>
+            <div><Badge label={d.phase} color={d.phase === "Handover" ? "green" : "navy"} /></div>
+            <div className="text-[var(--muted-color)]">{d.journey}</div>
+            <div className="text-[var(--muted-color)]">{d.date}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ─── APP ROOT ──────────────────────────────────────────────────────────────
 export default function App() {
-  const [state, setState] = useState<AppState>(INITIAL_STATE);
+  const [state, setState] = useState<AppState>(() => defaultState());
 
   const goto = useCallback((screen: Screen) => {
     setState((s) => ({ ...s, screen }));
@@ -1374,7 +2142,7 @@ export default function App() {
   }, []);
 
   const onRestart = useCallback(() => {
-    setState(INITIAL_STATE);
+    setState(defaultState());
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
@@ -1391,6 +2159,15 @@ export default function App() {
     setState((s) => ({ ...s, deliveryOpt: opt }));
   }, []);
 
+  const onToggleService = useCallback((id: string) => {
+    setState((s) => ({
+      ...s,
+      selectedServices: s.selectedServices.includes(id)
+        ? s.selectedServices.filter((x) => x !== id)
+        : [...s.selectedServices, id],
+    }));
+  }, []);
+
   const product = PRODUCTS.find((p) => p.id === state.productId) || PRODUCTS[0];
   const service = SERVICES[state.serviceId || "radio"];
   const rec = state.recIdx !== null ? RECS[state.recIdx] : RECS[0];
@@ -1398,11 +2175,31 @@ export default function App() {
   const screenNode = (() => {
     switch (state.screen) {
       case "landing": return <Landing onJourney={onJourney} />;
+      case "dashboard": return <Dashboard onBack={() => goto("landing")} />;
       case "j1_catalogue": return <J1Catalogue onProduct={(id) => { setState((s) => ({ ...s, productId: id })); goto("j1_product"); }} />;
       case "j1_product": return <J1Product p={product} onBack={() => goto("j1_catalogue")} onNext={() => goto("j1_services")} />;
-      case "j1_services": return <J1Services p={product} onService={(id) => { setState((s) => ({ ...s, serviceId: id })); goto("j1_service"); }} onBack={() => goto("j1_product")} />;
-      case "j1_service": return <J1Service s={service} onBack={() => goto("j1_services")} onNext={() => goto("j1_solution")} />;
-      case "j1_solution": return <J1Solution p={product} s={service} onNext={() => goto("readiness")} />;
+      case "j1_services": return (
+        <J1Services
+          selectedServices={state.selectedServices}
+          onToggle={onToggleService}
+          onSelectAll={() => setState((s) => ({ ...s, selectedServices: Object.keys(SERVICES) }))}
+          onClearAll={() => setState((s) => ({ ...s, selectedServices: [] }))}
+          onService={(id) => { setState((s) => ({ ...s, serviceId: id })); goto("j1_service"); }}
+          onNext={() => goto("j1_solution")}
+        />
+      );
+      case "j1_service": return (
+        <J1Service
+          s={service}
+          selected={state.selectedServices.includes(service.id)}
+          onToggle={() => onToggleService(service.id)}
+          onBack={() => goto("j1_services")}
+        />
+      );
+      case "j1_solution": {
+        const selectedSvcObjs = state.selectedServices.map((id) => SERVICES[id]).filter(Boolean);
+        return <J1Solution p={product} services={selectedSvcObjs} onNext={() => goto("readiness")} />;
+      }
       case "j2_start": return <J2Start onNext={() => goto("j2_chat")} />;
       case "j2_chat": return <J2Chat onNext={() => goto("j2_analysis")} />;
       case "j2_analysis": return <J2Analysis onNext={() => goto("j2_recs")} />;
@@ -1421,7 +2218,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col" style={{ fontFamily: "var(--font-body)", backgroundColor: "var(--surface-alt)", color: "var(--ink)", WebkitFontSmoothing: "antialiased" }}>
       {/* MARKER-MAKE-KIT-INVOKED */}
-      <Topbar state={state} onRestart={onRestart} />
+      <Topbar state={state} onRestart={onRestart} onDashboard={() => goto("dashboard")} />
       <JourneyRail state={state} />
       <main className="flex-1 px-7 py-8 pb-16">
         <AnimatePresence mode="wait">
