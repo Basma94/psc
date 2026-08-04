@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demand Intelligence Platform — Route to Pega</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap');
+
+:root{
+  --red:#E60000; --red-tint:#FDE8E8; --red-dark:#B30000;
+  --navy:#2F3C7E; --navy-tint:#E8EAF6;
+  --teal:#00A99D; --teal-tint:#E0F5F3;
+  --orange:#F2994A; --orange-tint:#FDECDD;
+  --blue:#2D9CDB; --blue-tint:#E4F3FC;
+  --purple:#9B51E0; --purple-tint:#F3E8FC;
+  --green:#1AA37A; --green-tint:#E4F7F0;
+  --ink:#14161A; --ink-2:#3A3D44; --muted:#6B7280; --faint:#9A9DA6;
+  --line:#E7E7EA; --line-soft:#F0F0F2;
+  --surface:#FFFFFF; --surface-alt:#F7F7F8; --surface-sunk:#F2F2F4;
+  --radius:12px; --radius-sm:8px; --radius-lg:18px;
+  --shadow-sm:0 1px 2px rgba(20,22,26,0.04), 0 1px 1px rgba(20,22,26,0.03);
+  --shadow-md:0 6px 20px rgba(20,22,26,0.07);
+  --font-display:'Space Grotesk', sans-serif;
+  --font-body:'Inter', sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font-body); color:var(--ink); background:var(--surface-alt);
+  -webkit-font-smoothing:antialiased; font-size:15px; line-height:1.5;
+}
+h1,h2,h3,h4{font-family:var(--font-display); margin:0; letter-spacing:-0.01em; color:var(--ink);}
+p{margin:0;}
+button{font-family:inherit; cursor:pointer;}
+a{color:inherit;}
+::selection{background:var(--red-tint); color:var(--red-dark);}
+:focus-visible{outline:2px solid var(--red); outline-offset:2px; border-radius:4px;}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+
+.app-shell{min-height:100vh; min-width:0; display:flex; flex-direction:column;}
+.app-shell > *{min-width:0;}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  padding:0.85rem 1.75rem; background:var(--surface); border-bottom:1px solid var(--line);
+  position:sticky; top:0; z-index:40;
+}
+.brand{display:flex; align-items:center; gap:0.6rem; font-family:var(--font-display); font-weight:700; font-size:1.05rem;}
+.brand-mark{width:30px; height:30px; border-radius:9px; background:var(--red); display:flex; align-items:center; justify-content:center; color:#fff; font-family:var(--font-display); font-weight:700; font-size:0.95rem;}
+.brand-arch{
+  font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.04em; color:var(--muted);
+  background:var(--surface-alt); border:1px solid var(--line); border-radius:20px; padding:0.28rem 0.7rem;
+  display:flex; align-items:center; gap:0.4rem;
+}
+.brand-arch .dot{width:6px; height:6px; border-radius:50%; background:var(--navy);}
+.topbar-right{display:flex; align-items:center; gap:0.9rem;}
+.persona-chip{display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:var(--ink-2);}
+.persona-chip .avatar{width:26px; height:26px; border-radius:50%; background:var(--navy-tint); color:var(--navy); display:flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:700;}
+.restart-btn{font-size:0.78rem; color:var(--muted); background:none; border:1px solid var(--line); border-radius:8px; padding:0.4rem 0.75rem;}
+.restart-btn:hover{border-color:var(--faint); color:var(--ink);}
+@media(max-width:600px){
+  .persona-chip{display:none;}
+  .topbar{padding:0.7rem 1rem;}
+  .main{padding:1.4rem 1rem 3rem;}
+  .rail-wrap{padding:0.8rem 1rem 0.95rem;}
+}
+
+/* ---------- Journey rail (signature element) ---------- */
+.rail-wrap{background:var(--surface); border-bottom:1px solid var(--line); padding:0.9rem 1.75rem 1.05rem; overflow-x:auto;}
+.rail{display:flex; align-items:center; gap:0; max-width:1180px; margin:0 auto; width:max-content; min-width:100%;}
+.rail-node{display:flex; align-items:center; gap:0.5rem; flex-shrink:0;}
+.rail-dot{
+  width:26px; height:26px; border-radius:50%; border:2px solid var(--line);
+  display:flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:700;
+  color:var(--faint); background:var(--surface); flex-shrink:0; transition:all .2s ease;
+}
+.rail-node.done .rail-dot{background:var(--red); border-color:var(--red); color:#fff;}
+.rail-node.active .rail-dot{border-color:var(--red); color:var(--red); box-shadow:0 0 0 4px var(--red-tint);}
+.rail-label{font-size:0.72rem; color:var(--faint); white-space:nowrap; font-weight:600;}
+.rail-node.active .rail-label{color:var(--ink);}
+.rail-node.done .rail-label{color:var(--ink-2);}
+.rail-line{flex:1 1 auto; height:2px; background:var(--line); margin:0 0.4rem; min-width:14px;}
+.rail-line.done{background:var(--red);}
+.rail-node.handoff .rail-dot{border-radius:7px; border-style:dashed; color:var(--navy); border-color:var(--navy);}
+.rail-line.dashed{background:transparent; border-top:2px dashed var(--faint);}
+
+/* ---------- Main content ---------- */
+.main{flex:1; padding:2.1rem 1.75rem 4rem;}
+.stage{max-width:1180px; margin:0 auto;}
+.eyebrow{font-size:0.72rem; font-weight:700; letter-spacing:0.09em; color:var(--red); text-transform:uppercase; margin-bottom:0.5rem;}
+.stage-head{margin-bottom:1.6rem;}
+.stage-title{font-size:1.7rem; font-weight:700;}
+.stage-sub{color:var(--muted); font-size:0.94rem; margin-top:0.35rem; max-width:640px;}
+
+/* ---------- Cards / grid ---------- */
+.grid{display:grid; gap:1rem;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:980px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+@media(max-width:700px){
+  .stat-strip{grid-template-columns:repeat(2,1fr) !important;}
+  .score-grid, .insight-grid{grid-template-columns:1fr !important;}
+  .chat-columns{grid-template-columns:1fr !important;}
+  .outcome-grid{grid-template-columns:1fr !important;}
+}
+
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:1.25rem; transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.card.clickable{cursor:pointer;}
+.card.clickable:hover{border-color:var(--faint); box-shadow:var(--shadow-md); transform:translateY(-2px);}
+.card.selected{border-color:var(--red); box-shadow:0 0 0 3px var(--red-tint);}
+
+.icon-badge{width:44px; height:44px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.icon-badge svg{width:22px; height:22px;}
+
+.tag{
+  display:inline-flex; align-items:center; gap:0.3rem; font-size:0.7rem; font-weight:700;
+  padding:0.22rem 0.55rem; border-radius:20px; letter-spacing:0.01em;
+}
+.tag-red{background:var(--red-tint); color:var(--red-dark);}
+.tag-navy{background:var(--navy-tint); color:var(--navy);}
+.tag-teal{background:var(--teal-tint); color:var(--teal);}
+.tag-orange{background:var(--orange-tint); color:#B15A16;}
+.tag-blue{background:var(--blue-tint); color:#1B6FA8;}
+.tag-purple{background:var(--purple-tint); color:#6E2BB5;}
+.tag-green{background:var(--green-tint); color:var(--green);}
+
+.btn{
+  font-size:0.85rem; font-weight:600; border-radius:9px; padding:0.62rem 1.15rem;
+  border:1px solid transparent; display:inline-flex; align-items:center; gap:0.45rem; transition:all .15s ease;
+}
+.btn-primary{background:var(--red); color:#fff;}
+.btn-primary:hover{background:var(--red-dark);}
+.btn-secondary{background:var(--surface); color:var(--ink); border-color:var(--line);}
+.btn-secondary:hover{border-color:var(--faint);}
+.btn-navy{background:var(--navy); color:#fff;}
+.btn-navy:hover{background:#24305f;}
+.btn-ghost{background:none; color:var(--muted); border:none; padding:0.5rem 0.2rem;}
+.btn-ghost:hover{color:var(--ink);}
+.btn-block{width:100%; justify-content:center;}
+.btn:disabled{opacity:0.45; cursor:not-allowed;}
+
+.foot-nav{display:flex; justify-content:space-between; align-items:center; margin-top:2rem; padding-top:1.4rem; border-top:1px solid var(--line);}
+
+/* ---------- Landing ---------- */
+.hero{padding:1.5rem 0 2.5rem; text-align:left;}
+.hero-title{font-size:2.3rem; font-weight:700; max-width:640px; line-height:1.12;}
+.hero-sub{color:var(--muted); font-size:1.02rem; margin-top:0.85rem; max-width:560px;}
+.choice-grid{display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; margin-top:2rem;}
+@media(max-width:820px){.choice-grid{grid-template-columns:1fr;}}
+.choice-card{
+  background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-lg);
+  padding:1.8rem; cursor:pointer; transition:all .18s ease; position:relative; overflow:hidden;
+}
+.choice-card:hover{border-color:var(--red); box-shadow:var(--shadow-md); transform:translateY(-3px);}
+.choice-card .icon-badge{width:52px; height:52px; margin-bottom:1.1rem;}
+.choice-card h3{font-size:1.2rem; margin-bottom:0.4rem;}
+.choice-card p{color:var(--muted); font-size:0.88rem; line-height:1.45;}
+.choice-card .go{margin-top:1rem; font-size:0.82rem; font-weight:700; color:var(--red); display:flex; align-items:center; gap:0.3rem;}
+
+.arch-note{
+  margin-top:2.4rem; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg);
+  padding:1.4rem 1.6rem; display:flex; gap:1.3rem; align-items:flex-start;
+}
+.arch-note .icon-badge{flex-shrink:0;}
+.arch-note h4{font-size:0.95rem; margin-bottom:0.3rem;}
+.arch-note p{color:var(--muted); font-size:0.85rem; line-height:1.5;}
+.arch-diagram{display:flex; align-items:center; gap:0.5rem; margin-top:0.9rem; flex-wrap:wrap;}
+.arch-diagram .node{font-size:0.72rem; font-weight:700; padding:0.4rem 0.75rem; border-radius:8px; border:1px solid var(--line); background:var(--surface-alt);}
+.arch-diagram .node.pega{border-color:var(--navy); color:var(--navy); background:var(--navy-tint); border-style:dashed;}
+.arch-diagram .arrow{color:var(--faint); font-size:0.9rem;}
+
+/* ---------- Two-pane layout (catalogue) ---------- */
+.pane-layout{display:grid; grid-template-columns:220px 1fr; gap:1.6rem;}
+@media(max-width:820px){.pane-layout{grid-template-columns:1fr;}}
+.side-list{display:flex; flex-direction:column; gap:0.15rem;}
+.side-item{padding:0.5rem 0.7rem; border-radius:8px; font-size:0.86rem; color:var(--ink-2); cursor:default;}
+.side-item.active{background:var(--red-tint); color:var(--red-dark); font-weight:700;}
+.search-row{display:flex; gap:0.7rem; margin-bottom:1.2rem;}
+.search-box{flex:1; display:flex; align-items:center; gap:0.5rem; border:1px solid var(--line); border-radius:9px; padding:0.55rem 0.85rem; color:var(--faint); background:var(--surface); font-size:0.86rem;}
+.filter-btn{display:flex; align-items:center; gap:0.4rem; border:1px solid var(--line); border-radius:9px; padding:0.55rem 0.9rem; font-size:0.83rem; color:var(--ink-2); background:var(--surface);}
+
+/* ---------- Detail layout ---------- */
+.detail-layout{display:grid; grid-template-columns:200px 1fr; gap:1.8rem;}
+@media(max-width:820px){.detail-layout{grid-template-columns:1fr;}}
+.detail-head{display:flex; gap:1rem; align-items:flex-start; margin-bottom:1.2rem;}
+.detail-head .icon-badge{width:56px; height:56px;}
+.detail-head h2{font-size:1.35rem;}
+.detail-head .badges{display:flex; gap:0.4rem; margin-top:0.55rem; flex-wrap:wrap;}
+.detail-head .status{margin-left:auto; align-self:flex-start;}
+.detail-desc{color:var(--muted); font-size:0.9rem; margin-top:0.5rem; line-height:1.55; max-width:640px;}
+.section-title{font-size:0.98rem; font-weight:700; margin:1.5rem 0 0.85rem;}
+.outcome-grid{display:grid; grid-template-columns:1fr 1fr; gap:0.9rem;}
+.outcome-item{display:flex; gap:0.7rem; align-items:flex-start;}
+.outcome-item .icon-badge{width:36px; height:36px; flex-shrink:0;}
+.outcome-item .k{font-size:0.85rem; font-weight:700;}
+.outcome-item .v{font-size:0.78rem; color:var(--muted);}
+.kv-table{border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+.kv-row{display:grid; grid-template-columns:180px 1fr; font-size:0.85rem;}
+.kv-row:not(:last-child){border-bottom:1px solid var(--line-soft);}
+.kv-row .k{padding:0.65rem 0.9rem; color:var(--muted); font-weight:600; background:var(--surface-alt);}
+.kv-row .v{padding:0.65rem 0.9rem; color:var(--ink-2);}
+.detail-actions{display:flex; gap:0.7rem; margin-top:1.7rem;}
+
+/* ---------- Chat (AI conversation) ---------- */
+.chat-panel{border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); padding:1.2rem;}
+.understanding{display:flex; align-items:center; gap:0.7rem; margin-bottom:1rem;}
+.understanding .bar{flex:1; height:6px; background:var(--line-soft); border-radius:6px; overflow:hidden;}
+.understanding .bar > i{display:block; height:100%; background:var(--red); border-radius:6px;}
+.understanding .pct{font-family:var(--font-mono); font-size:0.85rem; font-weight:600; color:var(--red);}
+.msg-row{display:flex; gap:0.6rem; margin-bottom:0.9rem; align-items:flex-start;}
+.msg-row.user{flex-direction:row-reverse;}
+.msg-avatar{width:28px; height:28px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:0.85rem;}
+.msg-avatar.ai{background:var(--red-tint); color:var(--red);}
+.msg-avatar.user{background:var(--navy-tint); color:var(--navy);}
+.bubble{max-width:72%; padding:0.6rem 0.85rem; border-radius:12px; font-size:0.87rem; line-height:1.45;}
+.msg-row.ai .bubble{background:var(--surface-alt); border-bottom-left-radius:3px;}
+.msg-row.user .bubble{background:var(--red); color:#fff; border-bottom-right-radius:3px;}
+.choice-row{display:flex; gap:0.5rem; margin:0.3rem 0 1rem 2.2rem; flex-wrap:wrap;}
+.choice-pill{border:1px solid var(--line); background:var(--surface); border-radius:20px; padding:0.35rem 0.85rem; font-size:0.8rem; font-weight:600; color:var(--ink-2);}
+.choice-pill.chosen{background:var(--red); border-color:var(--red); color:#fff;}
+
+.summary-panel{border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); padding:1.1rem;}
+.summary-panel h4{font-size:0.85rem; margin-bottom:0.9rem; color:var(--ink-2);}
+.summary-item{display:flex; align-items:flex-start; gap:0.55rem; padding:0.5rem 0; border-bottom:1px solid var(--line-soft); font-size:0.82rem;}
+.summary-item:last-child{border-bottom:none;}
+.summary-item .ic{width:26px; height:26px; border-radius:7px; flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+.summary-item .k{font-weight:700; color:var(--ink);}
+.summary-item .v{color:var(--muted);}
+.summary-item .check{margin-left:auto; color:var(--green); flex-shrink:0;}
+
+/* ---------- Score cards ---------- */
+.score-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.3rem;}
+.score-card{border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem; background:var(--surface);}
+.score-card .lbl{font-size:0.78rem; color:var(--muted); margin-bottom:0.3rem;}
+.score-card .num{font-family:var(--font-display); font-size:1.7rem; font-weight:700; color:var(--red);}
+.insight-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:0.9rem;}
+.insight-item{border:1px solid var(--line); border-radius:var(--radius); padding:0.95rem; background:var(--surface);}
+.insight-item .k{font-size:0.75rem; color:var(--muted); margin-bottom:0.3rem; font-weight:600;}
+.insight-item .v{font-size:0.87rem; font-weight:600;}
+
+/* ---------- Recommendation rows ---------- */
+.rec-row{display:flex; align-items:center; gap:1rem; border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.1rem; background:var(--surface); margin-bottom:0.8rem; cursor:pointer; transition:all .15s ease;}
+.rec-row:hover{border-color:var(--red); box-shadow:var(--shadow-sm);}
+.rec-row .body{flex:1;}
+.rec-row .title{font-weight:700; font-size:0.95rem;}
+.rec-row .desc{color:var(--muted); font-size:0.82rem; margin-top:0.2rem;}
+.rec-row .match{text-align:right; flex-shrink:0;}
+.rec-row .match .pct{font-family:var(--font-display); font-weight:700; color:var(--red); font-size:1.15rem;}
+.rec-row .match .lbl{font-size:0.68rem; color:var(--muted);}
+
+/* ---------- Tabs ---------- */
+.tabs{display:flex; gap:0.4rem; border-bottom:1px solid var(--line); margin-bottom:1.3rem; overflow-x:auto;}
+.tab{padding:0.55rem 0.2rem; margin-right:1.2rem; font-size:0.86rem; color:var(--muted); font-weight:600; border-bottom:2px solid transparent; cursor:default; flex-shrink:0; white-space:nowrap;}
+.tab.active{color:var(--red); border-color:var(--red);}
+
+/* ---------- Stat strip ---------- */
+.stat-strip{display:grid; grid-template-columns:repeat(4,1fr); gap:0.9rem; margin:1rem 0 1.4rem;}
+.stat-box{border:1px solid var(--line); border-radius:var(--radius); padding:0.9rem; text-align:center; background:var(--surface);}
+.stat-box .num{font-family:var(--font-display); font-size:1.35rem; font-weight:700; color:var(--red);}
+.stat-box .lbl{font-size:0.72rem; color:var(--muted); margin-top:0.15rem;}
+
+/* ---------- Success story ---------- */
+.story-card{display:grid; grid-template-columns:200px 1fr; gap:1.3rem; border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden; background:var(--surface);}
+@media(max-width:700px){.story-card{grid-template-columns:1fr;}}
+.story-img{background:linear-gradient(135deg,var(--navy-tint),var(--teal-tint)); display:flex; align-items:center; justify-content:center; min-height:150px;}
+.story-body{padding:1.3rem 1.4rem 1.3rem 0;}
+@media(max-width:700px){.story-body{padding:0 1.3rem 1.3rem;}}
+
+/* ---------- Checklist ---------- */
+.checklist{display:flex; flex-direction:column; gap:0.55rem;}
+.checklist .item{display:flex; align-items:center; gap:0.6rem; font-size:0.87rem;}
+.checklist .item .tick{width:20px; height:20px; border-radius:6px; background:var(--green-tint); color:var(--green); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+
+/* ---------- Progress generating ---------- */
+.gen-panel{text-align:center; padding:2.4rem 1rem;}
+.gen-ring{width:88px; height:88px; margin:0 auto 1.3rem; border-radius:50%; background:conic-gradient(var(--red) var(--pct,90%), var(--line-soft) 0); display:flex; align-items:center; justify-content:center;}
+.gen-ring::after{content:''; width:70px; height:70px; border-radius:50%; background:var(--surface); display:flex;}
+.gen-panel h3{font-size:1.1rem; margin-bottom:0.3rem;}
+.gen-panel p{color:var(--muted); font-size:0.85rem;}
+
+/* ---------- Readiness questions ---------- */
+.q-card{border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); padding:1.1rem 1.2rem; display:flex; align-items:flex-start; gap:1rem; margin-bottom:0.85rem;}
+.q-num{width:28px; height:28px; border-radius:50%; background:var(--red-tint); color:var(--red-dark); font-weight:700; font-size:0.8rem; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.q-body{flex:1;}
+.q-title{font-weight:700; font-size:0.92rem;}
+.q-sub{color:var(--muted); font-size:0.8rem; margin-top:0.15rem;}
+.toggle-row{display:flex; gap:0.5rem; margin-top:0.7rem;}
+.toggle-btn{border:1.5px solid var(--line); background:var(--surface); border-radius:8px; padding:0.4rem 1rem; font-size:0.82rem; font-weight:700; color:var(--muted);}
+.toggle-btn.yes.on{background:var(--green-tint); border-color:var(--green); color:var(--green);}
+.toggle-btn.no.on{background:var(--red-tint); border-color:var(--red); color:var(--red-dark);}
+.delivery-select{display:flex; gap:0.5rem; margin-top:0.7rem; flex-wrap:wrap;}
+.delivery-opt{border:1.5px solid var(--line); background:var(--surface); border-radius:8px; padding:0.45rem 0.9rem; font-size:0.8rem; font-weight:600; color:var(--ink-2);}
+.delivery-opt.on{border-color:var(--red); background:var(--red-tint); color:var(--red-dark);}
+
+.phase-result{border:1.5px solid var(--red); background:var(--red-tint); border-radius:var(--radius-lg); padding:1.3rem 1.4rem; margin-top:1.6rem;}
+.phase-result .lbl{font-size:0.74rem; font-weight:700; color:var(--red-dark); text-transform:uppercase; letter-spacing:0.06em;}
+.phase-result h3{font-size:1.3rem; margin:0.3rem 0 0.5rem;}
+.phase-tracker{display:flex; gap:0.35rem; margin-top:1rem; flex-wrap:wrap;}
+.phase-chip{font-size:0.72rem; font-weight:700; padding:0.32rem 0.7rem; border-radius:20px; background:var(--surface); border:1px solid var(--line); color:var(--faint);}
+.phase-chip.current{background:var(--red); border-color:var(--red); color:#fff;}
+.phase-chip.complete{background:var(--surface); border-color:var(--green); color:var(--green);}
+.deliverable-list{margin-top:0.9rem; display:flex; flex-direction:column; gap:0.35rem;}
+.deliverable-list .d{font-size:0.83rem; color:var(--ink-2); display:flex; gap:0.5rem; align-items:center;}
+.deliverable-list .d::before{content:''; width:5px; height:5px; border-radius:50%; background:var(--red-dark); flex-shrink:0;}
+
+/* ---------- Final: Pega handoff ---------- */
+.handoff-wrap{max-width:760px; margin:0 auto; text-align:center;}
+.handoff-icon{width:74px; height:74px; border-radius:20px; background:var(--navy-tint); color:var(--navy); display:flex; align-items:center; justify-content:center; margin:0 auto 1.3rem;}
+.case-ref{font-family:var(--font-mono); font-size:0.85rem; color:var(--muted); background:var(--surface-alt); border:1px solid var(--line); border-radius:8px; padding:0.5rem 1rem; display:inline-block; margin:0.9rem 0 1.5rem;}
+.handoff-strip{display:flex; align-items:center; justify-content:center; gap:0.9rem; margin:1.6rem 0; flex-wrap:wrap;}
+.handoff-box{border:1px solid var(--line); border-radius:var(--radius); padding:1rem 1.3rem; background:var(--surface); text-align:left; min-width:190px;}
+.handoff-box.pega{border-color:var(--navy); border-style:dashed; background:var(--navy-tint);}
+.handoff-box .t{font-weight:700; font-size:0.88rem;}
+.handoff-box .d{font-size:0.76rem; color:var(--muted); margin-top:0.2rem;}
+.handoff-arrow{font-size:1.3rem; color:var(--faint);}
+.next-steps{text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.2rem 1.4rem; margin-top:1.6rem;}
+.next-steps h4{font-size:0.88rem; margin-bottom:0.7rem;}
+
+/* ---------- Final: All-in-one dashboard ---------- */
+.dash-wrap{max-width:900px; margin:0 auto;}
+.dash-head{display:flex; align-items:center; gap:1rem; margin-bottom:1.6rem;}
+.dash-head .icon-badge{width:58px; height:58px;}
+.tracker-row{display:flex; align-items:center; margin:1.8rem 0; flex-wrap:wrap; gap:1rem 0;}
+@media(max-width:700px){
+  .tracker-row{flex-direction:column; align-items:stretch;}
+  .tracker-node{flex-direction:row; justify-content:flex-start; text-align:left;}
+  .tracker-connector{display:none;}
+}
+.tracker-node{display:flex; flex-direction:column; align-items:center; gap:0.5rem; flex:1; position:relative;}
+.tracker-dot{width:34px; height:34px; border-radius:50%; background:var(--surface); border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:0.85rem; z-index:1;}
+.tracker-node.complete .tracker-dot{background:var(--green); border-color:var(--green); color:#fff;}
+.tracker-node.current .tracker-dot{border-color:var(--red); color:var(--red); box-shadow:0 0 0 5px var(--red-tint); background:#fff;}
+.tracker-lbl{font-size:0.72rem; font-weight:700; color:var(--faint); text-align:center;}
+.tracker-node.current .tracker-lbl{color:var(--red);}
+.tracker-node.complete .tracker-lbl{color:var(--ink-2);}
+.tracker-connector{position:absolute; top:17px; left:50%; width:100%; height:2px; background:var(--line); z-index:0;}
+.tracker-node.complete .tracker-connector{background:var(--green);}
+.tracker-node:last-child .tracker-connector{display:none;}
+.deliverable-card{border:1px solid var(--line); border-radius:var(--radius); padding:1.3rem 1.4rem; background:var(--surface); margin-top:1rem;}
+
+/* misc */
+.mt{margin-top:1.4rem;}
+.center{text-align:center;}
+.small{font-size:0.8rem; color:var(--muted);}
+
+</style>
+</head>
+<body>
+<div class="app-shell" id="app"></div>
+<script>
+const ICONS = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  filter: '<path d="M4 5h16M7 12h10M10 19h4"/>',
+  wifi: '<path d="M2 8.5a16 16 0 0 1 20 0"/><path d="M5.5 12.5a11 11 0 0 1 13 0"/><path d="M9 16.5a5.5 5.5 0 0 1 6 0"/><circle cx="12" cy="20" r="1"/>',
+  cloud: '<path d="M7 18a4.5 4.5 0 0 1-.4-9A5.5 5.5 0 0 1 17 8a4 4 0 0 1 0 8H7z"/>',
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  shield: '<path d="M12 2l8 3.5v6c0 5-3.4 8.4-8 10.5-4.6-2.1-8-5.5-8-10.5v-6L12 2z"/>',
+  layers: '<path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/>',
+  server: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
+  users: '<circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 19a6 6 0 0 1 12 0"/><path d="M16 8.5a3 3 0 1 1 3.6 2.94"/><path d="M15 13.3a6 6 0 0 1 6.4 5.7"/>',
+  bot: '<rect x="4" y="8" width="16" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.3"/><circle cx="15" cy="13.5" r="1.3"/><path d="M12 8V4M9 4h6"/>',
+  rocket: '<path d="M13 2c3 1 6 4 7 7-1.5 1-3 1.8-5 2-1 3-2.5 5-5 7-.5-1.5-1-3-1-4.5C7.5 12 6.5 10.5 5 10c2-2.5 4-4 7-5-.2-2 0-2 1-3z"/><circle cx="14.5" cy="9.5" r="1.2"/><path d="M5 15c-1.5 1-2 3-2 5 2 0 4-.5 5-2"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  handshake: '<path d="M8 12l2.5 2.5a1.7 1.7 0 0 0 2.4 0 1.7 1.7 0 0 0 0-2.4L10.5 9.7"/><path d="M2 11l4-4 4 1.5"/><path d="M22 11l-4-4-4.5 1.5-2 2"/><path d="M6 8l5.5 5.5a1.7 1.7 0 0 0 2.4 0"/><path d="M18 8l-3.5 3.5"/>',
+  tag: '<path d="M20.6 12.6L12.6 20.6a2 2 0 0 1-2.8 0L3 13.8V4h9.8l7.8 7.8a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  briefcase: '<rect x="2.5" y="7.5" width="19" height="12" rx="2"/><path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5"/><path d="M2.5 13h19"/>',
+  link: '<path d="M9.5 14.5l5-5"/><path d="M13 6l1.5-1.5a3.5 3.5 0 0 1 5 5L18 11"/><path d="M11 18l-1.5 1.5a3.5 3.5 0 0 1-5-5L6 13"/>',
+  arrowRight: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  chevronRight: '<path d="M9 6l6 6-6 6"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  checkCircle: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9"/>',
+  bulb: '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/>',
+  route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a4 4 0 0 0 4-4V9.5"/>',
+  message: '<path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 8.7 8.7 0 0 1-4-1L3 20l1.2-4.2A8.4 8.4 0 1 1 21 11.5z"/>',
+  building: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1"/>',
+  headset: '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2.5" y="13" width="4" height="6" rx="1.5"/><rect x="17.5" y="13" width="4" height="6" rx="1.5"/><path d="M20 19v1a2 2 0 0 1-2 2h-3"/>',
+  sparkle: '<path d="M12 3l1.6 4.9L18.5 9l-4.9 1.6L12 15.5l-1.6-4.9L5.5 9l4.9-1.6L12 3z"/><path d="M19 15l.7 2.1L22 18l-2.3.9L19 21l-.7-2.1L16 18l2.3-.9L19 15z"/>',
+  factory: '<path d="M3 21V10l5 3V10l5 3V6h6v15H3z"/><path d="M7 21v-4M12 21v-4M17 21v-4"/>',
+  gauge: '<circle cx="12" cy="13" r="8"/><path d="M12 13l3-3.5"/><path d="M8 6l1 1M16 6l-1 1M5 13H4M20 13h-1"/>',
+  simcard: '<path d="M6 3h9l4 4v14H6z"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/>',
+  laptop: '<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+  download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
+  file: '<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/>',
+  external: '<path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/>',
+};
+function icon(name, cls){
+  return `<svg class="ic ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||''}</svg>`;
+}
+
+const ARCH = "pega"; // 'pega' | 'allinone'
+const DECK_NAME = 'Demand Intelligence Platform';
+
+/* ================= DATA ================= */
+const CATEGORIES = ['Network','Cloud','Security','Connectivity','AI & Automation','Digital Services','IoT','Infrastructure'];
+const SERVICE_DOMAINS = ['Network Services','Cloud Services','Security Services','Connectivity Services','Compute Services','Management Services','Support Services'];
+
+const PRODUCTS = [
+  { id:'5g', name:'Private 5G Network', category:'Network', icon:'wifi', color:'red',
+    short:'Dedicated 5G network for enterprises and industries.',
+    desc:'Private 5G Network enables enterprises to build a secure, high-performance wireless network tailored to their business needs.',
+    badges:[['Enterprise','navy'],['Network','blue'],['5G','red'],['High Impact','orange']],
+    outcomes:[
+      {k:'Increase productivity', v:'Up to 30% improvement', icon:'gauge', color:'teal'},
+      {k:'Reduce downtime', v:'Up to 25% reduction', icon:'clock', color:'blue'},
+      {k:'Improve safety', v:'Real-time monitoring', icon:'shield', color:'red'},
+      {k:'Enable innovation', v:'Support Industry 4.0', icon:'sparkle', color:'purple'},
+    ], services:['radio','core','sim'] },
+  { id:'sdwan', name:'SD-WAN Connect', category:'Cloud', icon:'globe', color:'blue',
+    short:'Secure, intelligent WAN connectivity.',
+    desc:'SD-WAN Connect gives distributed sites centrally managed, application-aware connectivity across public and private networks.',
+    badges:[['Popular','orange'],['Enterprise','navy']],
+    outcomes:[
+      {k:'Cut network costs', v:'Up to 20% savings', icon:'gauge', color:'teal'},
+      {k:'Faster rollout', v:'Sites live in days', icon:'clock', color:'blue'},
+      {k:'App-aware routing', v:'Prioritise critical traffic', icon:'route', color:'purple'},
+      {k:'Central visibility', v:'One pane of glass', icon:'monitor', color:'orange'},
+    ], services:['core','sim'] },
+  { id:'analytics', name:'Network Analytics', category:'AI & Automation', icon:'cpu', color:'purple',
+    short:'AI-powered network insights and analytics.',
+    desc:'Network Analytics applies machine learning to network telemetry to surface anomalies, capacity risk, and optimisation opportunities before they affect customers.',
+    badges:[['AI Powered','purple'],['Analytics','teal']],
+    outcomes:[
+      {k:'Predict issues', v:'Before customer impact', icon:'target', color:'red'},
+      {k:'Cut MTTR', v:'Up to 40% faster', icon:'clock', color:'blue'},
+      {k:'Capacity planning', v:'Data-driven forecasts', icon:'gauge', color:'teal'},
+      {k:'Automated insight', v:'No manual reporting', icon:'sparkle', color:'purple'},
+    ], services:['radio','sim'] },
+  { id:'cloudconnect', name:'Cloud Connect', category:'Cloud', icon:'cloud', color:'teal',
+    short:'Secure and reliable cloud connectivity.',
+    desc:'Cloud Connect provides dedicated, private connectivity from your sites directly into major cloud platforms, bypassing the public internet.',
+    badges:[['Cloud','teal'],['Connectivity','blue']],
+    outcomes:[
+      {k:'Lower latency', v:'Direct cloud on-ramp', icon:'gauge', color:'teal'},
+      {k:'Predictable performance', v:'SLA-backed', icon:'shield', color:'red'},
+      {k:'Simplify architecture', v:'One connection, many clouds', icon:'layers', color:'purple'},
+      {k:'Reduce egress cost', v:'Optimised routing', icon:'tag', color:'orange'},
+    ], services:['core','sim'] },
+];
+
+const SERVICES = {
+  radio: { id:'radio', name:'5G Radio Access Service', icon:'wifi', color:'red', status:'Active', domain:'Network Services',
+    badges:[['Network','blue'],['5G','red'],['Connectivity','teal']],
+    desc:'Provides 5G radio access connectivity between devices and the 5G Core network.',
+    overview:'Enables wireless access for devices using 5G technology with high performance, reliability and low latency.',
+    table:{'Service Type':'Resource Facing Service (RFS)','Service Domain':'Network Services','Lifecycle Status':'Active','Availability':'99.99%','Support':'24/7','Delivery Model':'Managed Service'} },
+  core: { id:'core', name:'5G Core Network Service', icon:'server', color:'blue', status:'Active', domain:'Network Services',
+    badges:[['Network','blue'],['Core','navy'],['Routing','purple']],
+    desc:'5G core network for routing, mobility and session management.',
+    overview:'Handles session management, mobility and routing between radio access and external networks — the backbone of the mobile network.',
+    table:{'Service Type':'Resource Facing Service (RFS)','Service Domain':'Network Services','Lifecycle Status':'Active','Availability':'99.995%','Support':'24/7','Delivery Model':'Managed Service'} },
+  sim: { id:'sim', name:'SIM & Identity Service', icon:'simcard', color:'teal', status:'Active', domain:'Security Services',
+    badges:[['Security','red'],['Identity','navy']],
+    desc:'SIM provisioning and identity management for devices and users.',
+    overview:'Manages secure identity, authentication and SIM lifecycle for every device connecting to the network.',
+    table:{'Service Type':'Customer Facing Service (CFS)','Service Domain':'Security Services','Lifecycle Status':'Active','Availability':'99.9%','Support':'24/7','Delivery Model':'Managed Service'} },
+};
+
+const DEPENDENCIES = [
+  {name:'SIM & Identity Service', icon:'simcard', color:'teal'},
+  {name:'Edge Compute Service', icon:'server', color:'blue'},
+  {name:'Security Service', icon:'shield', color:'red'},
+  {name:'Monitoring Service', icon:'monitor', color:'purple'},
+];
+
+const RECS = [
+  { name:'Private 5G Network', match:96, desc:'Dedicated and secure 5G network for enterprises with high performance and reliability.', badges:[['5G','red'],['Enterprise','navy'],['High Impact','orange']],
+    outcomes:[{k:'Increase productivity',v:'Up to 30%'},{k:'Reduce downtime',v:'Up to 25%'},{k:'Improve safety',v:'Real-time monitoring'},{k:'Enable innovation',v:'Industry 4.0'}] },
+  { name:'5G Network Expansion', match:88, desc:'Enhance existing 5G coverage and capacity in targeted enterprise areas.', badges:[['5G','red'],['Coverage','blue']],
+    outcomes:[{k:'Wider coverage',v:'+3 priority sites'},{k:'Faster rollout',v:'8–10 weeks'},{k:'Lower cost',v:'Reuses existing core'},{k:'Quick win',v:'Phased delivery'}] },
+  { name:'Distributed Antenna System (DAS)', match:76, desc:'Indoor and dense-area coverage improvement for enterprise buildings and campuses.', badges:[['4G','teal'],['5G','red'],['Indoor','purple']],
+    outcomes:[{k:'Indoor coverage',v:'Dense-area optimised'},{k:'Multi-operator',v:'Shared infrastructure'},{k:'Lower disruption',v:'Non-invasive install'},{k:'Scalable',v:'Add nodes as needed'}] },
+];
+
+const PHASES = [
+  {id:'discover', label:'Discover', deliverables:['Opportunity Brief','Value Hypothesis']},
+  {id:'design', label:'Design', deliverables:['Solution Design','Architecture Proposal']},
+  {id:'scope', label:'Scope', deliverables:['Scope Document','Effort & Cost Estimate']},
+  {id:'plan', label:'Plan', deliverables:['Delivery Approach Plan','High-level Roadmap']},
+  {id:'commit', label:'Commit', deliverables:['Commercial Proposal','Statement of Work']},
+  {id:'handover', label:'Handover to Delivery', deliverables:['Kick-off Scheduled','Value Realisation Plan']},
+];
+
+const QUESTIONS = [
+  {key:'problem', title:'Problem identified?', sub:'Do they have a clear business problem or need?', failPhase:'discover'},
+  {key:'solution', title:'Solution known?', sub:'Do they already have a specific solution or technology in mind?', failPhase:'design'},
+  {key:'requirements', title:'Requirements mature?', sub:'Are the requirements documented and detailed?', failPhase:'scope'},
+  {key:'delivery', title:'Delivery approach agreed?', sub:'Has the best approach to deliver value been chosen (PoC, MVP, Pilot, or Full Solution)?', failPhase:'plan'},
+  {key:'budget', title:'Budget & sponsor approved?', sub:'Is there allocated budget and executive sponsorship?', failPhase:'commit'},
+];
+
+/* ================= STATE ================= */
+const state = {
+  screen:'landing', journey:null, product:null, service:null, rec:null,
+  deliveryOpt:null, tech:'both',
+  readiness:{problem:null, solution:null, requirements:null, delivery:null, budget:null},
+  scrollLock:false,
+};
+
+function resetState(){
+  state.screen='landing'; state.journey=null; state.product=null; state.service=null; state.rec=null;
+  state.deliveryOpt=null; state.tech='both';
+  state.readiness={problem:null, solution:null, requirements:null, delivery:null, budget:null};
+}
+
+function goto(screen){ state.screen=screen; render(true); window.scrollTo({top:0, behavior:'auto'}); }
+
+/* ================= HELPERS ================= */
+function tagEl([label,color]){ return `<span class="tag tag-${color}">${label}</span>`; }
+function iconBadge(name,color,size){
+  return `<div class="icon-badge" style="background:var(--${color}-tint); color:var(--${color});">${icon(name)}</div>`;
+}
+function kvTable(obj){
+  return `<div class="kv-table">${Object.entries(obj).map(([k,v])=>`<div class="kv-row"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}</div>`;
+}
+function sideList(items, active){
+  return `<div class="side-list">${items.map(i=>`<div class="side-item ${i===active?'active':''}">${i}</div>`).join('')}</div>`;
+}
+function tabsRow(items, active){
+  return `<div class="tabs">${items.map(t=>`<div class="tab ${t===active?'active':''}">${t}</div>`).join('')}</div>`;
+}
+
+function computePhase(r){
+  for(const q of QUESTIONS){
+    if(r[q.key]===null || r[q.key]===undefined) return {phase:null, complete:false};
+    if(r[q.key]===false) return {phase:q.failPhase, complete:true};
+  }
+  return {phase:'handover', complete:true};
+}
+
+/* ================= RAIL ================= */
+const J1_STEPS = ['j1_catalogue','j1_product','j1_services','j1_service','j1_solution','readiness','final'];
+function j1Labels(){ return ['Catalogue','Product','Services','Service','Solution','Readiness', ARCH==='pega'?'Route to Pega':'Case Created']; }
+const J2_STEPS = ['j2_start','j2_chat','j2_analysis','j2_recs','j2_compare','j2_story','j2_impact','j2_review','j2_generate','readiness','final'];
+function j2Labels(){ return ['Start','Conversation','Analysis','Recommend','Compare','Story','Impact','Review','Generate','Readiness', ARCH==='pega'?'Route to Pega':'Case Created']; }
+
+function renderRail(){
+  if(state.screen==='landing') return '';
+  const steps = state.journey==='known' ? J1_STEPS : J2_STEPS;
+  const labels = state.journey==='known' ? j1Labels() : j2Labels();
+  const idx = steps.indexOf(state.screen);
+  const compact = steps.length > 7;
+  let html = `<div class="rail-wrap"><div class="rail">`;
+  steps.forEach((s,i)=>{
+    const cls = i<idx ? 'done' : (i===idx ? 'active':'');
+    const isFinal = i===steps.length-1;
+    const nodeCls = cls + (isFinal && ARCH==='pega' ? ' handoff' : '');
+    html += `<div class="rail-node ${nodeCls}">`;
+    html += `<div class="rail-dot">${i<idx?icon('check'):(i+1)}</div>`;
+    if(!compact || i===idx) html += `<span class="rail-label">${labels[i]}</span>`;
+    html += `</div>`;
+    if(i<steps.length-1){
+      const lineCls = 'rail-line ' + (i<idx?'done':'') + ((isFinal===false && i===steps.length-2 && ARCH==='pega') ? ' dashed':'');
+      html += `<div class="${lineCls}"></div>`;
+    }
+  });
+  html += `</div></div>`;
+  if(compact){
+    html = html.replace('<div class="rail">', `<div class="rail"><span class="small" style="margin-right:0.9rem; flex-shrink:0;">Step ${idx+1} of ${steps.length}</span>`);
+  }
+  return html;
+}
+
+/* ================= TOP BAR ================= */
+function renderTopbar(){
+  return `<div class="topbar">
+    <div class="brand"><div class="brand-mark">D</div>${DECK_NAME}
+      <span class="brand-arch"><span class="dot"></span>${ARCH==='pega' ? 'Route to Pega' : 'All-in-One'}</span>
+    </div>
+    <div class="topbar-right">
+      ${state.journey ? `<div class="persona-chip"><div class="avatar">${icon('users')}</div>Customer / Requester</div>` : ''}
+      ${state.screen!=='landing' ? `<button class="restart-btn" data-action="restart">Start over</button>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ================= LANDING ================= */
+function screenLanding(){
+  const archPega = ARCH==='pega';
+  return `
+  <div class="stage">
+    <div class="hero">
+      <div class="eyebrow">Customer</div>
+      <h1 class="hero-title">I need a solution for my business challenge.</h1>
+      <p class="hero-sub">Tell us what you're trying to solve — browse the catalogue yourself, or let AI guide you to the right solution.</p>
+    </div>
+    <div class="choice-grid">
+      <div class="choice-card" data-action="start-journey" data-journey="known">
+        ${iconBadge('briefcase','red')}
+        <h3>I know the solution I need</h3>
+        <p>Browse our product and service catalogue directly and build your own solution.</p>
+        <div class="go">Browse products ${icon('chevronRight')}</div>
+      </div>
+      <div class="choice-card" data-action="start-journey" data-journey="guided">
+        ${iconBadge('bot','navy')}
+        <h3>I need help finding the right solution</h3>
+        <p>Answer a few questions and AI will recommend the best-fit solutions for you.</p>
+        <div class="go">Start AI discovery ${icon('chevronRight')}</div>
+      </div>
+    </div>
+    <div class="arch-note">
+      ${iconBadge(archPega?'route':'layers', archPega?'navy':'red')}
+      <div>
+        <h4>${archPega ? 'This experience routes confirmed demands to Pega' : 'This experience is fully self-contained'}</h4>
+        <p>${archPega
+          ? 'Discovery, catalogue browsing and AI qualification all happen here. Once a demand is confirmed and its delivery readiness is assessed, it is packaged and handed off to Pega, which owns case management and phase delivery from that point forward.'
+          : 'Discovery, catalogue browsing, AI qualification, and delivery-phase tracking all happen in one place. Once a demand is confirmed, a case is created and tracked right here — there is no handoff to another system.'}</p>
+        <div class="arch-diagram">
+          <div class="node">Discovery &amp; Catalogue</div>
+          <span class="arrow">${icon('arrowRight')}</span>
+          <div class="node">AI Readiness Check</div>
+          <span class="arrow">${icon('arrowRight')}</span>
+          <div class="node ${archPega?'pega':''}">${archPega ? 'Pega Case Management' : 'In-platform Case Tracker'}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= JOURNEY 1 ================= */
+function screenJ1Catalogue(){
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Step 1 · Product Catalogue</div>
+      <h2 class="stage-title">Browse products</h2>
+      <p class="stage-sub">Explore solutions by category, or search for what you need.</p></div>
+    <div class="pane-layout">
+      <div>${sideList(CATEGORIES,'Network')}</div>
+      <div>
+        <div class="search-row">
+          <div class="search-box">${icon('search')} Search products…</div>
+          <div class="filter-btn">${icon('filter')} Filters</div>
+        </div>
+        <div class="grid grid-2">
+          ${PRODUCTS.map(p=>`
+            <div class="card clickable" data-action="pick-product" data-id="${p.id}">
+              ${iconBadge(p.icon,p.color)}
+              <h3 style="font-size:1.02rem; margin:0.75rem 0 0.35rem;">${p.name}</h3>
+              <p class="small" style="margin-bottom:0.7rem;">${p.short}</p>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.6rem;">${p.badges.map(tagEl).join('')}</div>
+              <div style="font-size:0.8rem; font-weight:700; color:var(--red); display:flex; align-items:center; gap:0.25rem;">View details ${icon('chevronRight')}</div>
+            </div>`).join('')}
+        </div>
+        <p class="small mt">Showing 1–${PRODUCTS.length} of ${PRODUCTS.length} products</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function screenJ1Product(){
+  const p = state.product;
+  return `<div class="stage">
+    <button class="btn-ghost btn" data-action="goto" data-screen="j1_catalogue">${icon('arrowRight',null).replace('viewBox','style="transform:rotate(180deg)" viewBox')} Back to catalogue</button>
+    <div class="detail-layout mt">
+      <div>${sideList(['Overview','Business Outcomes','Features','Use Cases','Success Stories','KPIs Improved','Included Services','Dependencies','Commercial','Delivery Info','Related Assets'],'Overview')}</div>
+      <div>
+        <div class="detail-head">
+          ${iconBadge(p.icon,p.color)}
+          <div>
+            <h2>${p.name}</h2>
+            <div class="badges">${p.badges.map(tagEl).join('')}</div>
+          </div>
+          <div class="status"><span class="tag tag-green">Available</span></div>
+        </div>
+        <p class="detail-desc">${p.desc}</p>
+        <div class="section-title">Business Outcomes</div>
+        <div class="outcome-grid">
+          ${p.outcomes.map(o=>`<div class="outcome-item">${iconBadge(o.icon,o.color)}<div><div class="k">${o.k}</div><div class="v">${o.v}</div></div></div>`).join('')}
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-secondary" data-action="noop">${icon('layers')} Compare</button>
+          <button class="btn btn-secondary" data-action="noop">${icon('sparkle')} Ask AI</button>
+          <button class="btn btn-primary" data-action="goto" data-screen="j1_services">View Services ${icon('arrowRight')}</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function screenJ1Services(){
+  const p = state.product;
+  const svcs = p.services.map(id=>SERVICES[id]);
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Step 2 · Service Catalogue</div>
+      <h2 class="stage-title">Services behind ${p.name}</h2>
+      <p class="stage-sub">Every product is delivered as a composition of catalogue services. Pick one to see its full profile.</p></div>
+    <div class="pane-layout">
+      <div>${sideList(SERVICE_DOMAINS,'Network Services')}</div>
+      <div>
+        <div class="search-row">
+          <div class="search-box">${icon('search')} Search services…</div>
+          <div class="filter-btn">${icon('filter')} Filters</div>
+        </div>
+        ${svcs.map(s=>`
+          <div class="card clickable" style="display:flex; align-items:center; gap:1rem; margin-bottom:0.8rem;" data-action="pick-service" data-id="${s.id}">
+            ${iconBadge(s.icon,s.color)}
+            <div style="flex:1;">
+              <div style="display:flex; align-items:center; gap:0.6rem;"><h3 style="font-size:0.98rem;">${s.name}</h3><span class="tag tag-green">${s.status}</span></div>
+              <p class="small" style="margin-top:0.2rem;">${s.desc}</p>
+            </div>
+            <div style="font-size:0.8rem; font-weight:700; color:var(--red); display:flex; align-items:center; gap:0.25rem; flex-shrink:0;">View details ${icon('chevronRight')}</div>
+          </div>`).join('')}
+        <p class="small mt">Showing 1–${svcs.length} of ${svcs.length} services</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function screenJ1Service(){
+  const s = state.service;
+  return `<div class="stage">
+    <button class="btn-ghost btn" data-action="goto" data-screen="j1_services">← Back to services</button>
+    <div class="detail-layout mt">
+      <div>${sideList(['Overview','Technical Details','Features','Service Levels','Dependencies','APIs & Interfaces','Coverage','Security','Pricing','Related Services','Related Assets'],'Overview')}</div>
+      <div>
+        <div class="detail-head">
+          ${iconBadge(s.icon,s.color)}
+          <div><h2>${s.name}</h2><div class="badges">${s.badges.map(tagEl).join('')}</div></div>
+          <div class="status"><span class="tag tag-green">${s.status}</span></div>
+        </div>
+        <p class="detail-desc">${s.overview}</p>
+        <div class="section-title">Service Profile</div>
+        ${kvTable(s.table)}
+        <div class="detail-actions">
+          <button class="btn btn-secondary" data-action="noop">${icon('link')} View APIs</button>
+          <button class="btn btn-secondary" data-action="noop">${icon('sparkle')} Ask AI</button>
+          <button class="btn btn-primary" data-action="goto" data-screen="j1_solution">Add to Solution ${icon('arrowRight')}</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function screenJ1Solution(){
+  const p = state.product, s = state.service;
+  const chain = [{label:'Customer Devices', icon:'laptop', color:'ink'}];
+  chain.push({label:s.name, icon:s.icon, color:s.color});
+  if(s.id==='radio') chain.push({label:'5G Core Network Service', icon:'server', color:'blue'});
+  chain.push({label:'Internet / Private Network', icon:'globe', color:'navy'});
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Step 3 · Solution / Architecture View</div>
+      <h2 class="stage-title">${p.name} — Solution View</h2>
+      <p class="stage-sub">End-to-end solution composed of products and services.</p></div>
+    <div class="card" style="padding:2rem;">
+      <div style="display:flex; align-items:center; gap:0.9rem; flex-wrap:wrap; justify-content:center;">
+        ${chain.map((n,i)=>`
+          ${i>0?`<span style="color:var(--faint);">${icon('arrowRight')}</span>`:''}
+          <div style="text-align:center; width:140px;">
+            <div class="icon-badge" style="margin:0 auto 0.5rem; background:var(--surface-alt); border:1px solid var(--line); color:var(--ink-2);">${icon(n.icon)}</div>
+            <div style="font-size:0.78rem; font-weight:700;">${n.label}</div>
+          </div>`).join('')}
+      </div>
+      <div style="border-top:1px dashed var(--line); margin:2rem 0 1.3rem; padding-top:1.3rem;">
+        <p class="small" style="margin-bottom:0.8rem; font-weight:700; color:var(--ink-2);">Composed with:</p>
+        <div class="grid grid-4">
+          ${DEPENDENCIES.map(d=>`<div class="card" style="display:flex; align-items:center; gap:0.6rem; padding:0.8rem;">${iconBadge(d.icon,d.color)}<span style="font-size:0.8rem; font-weight:600;">${d.name}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="foot-nav">
+      <span class="small">Solution composed of 1 product · ${p.services.length} services</span>
+      <button class="btn btn-primary" data-action="goto" data-screen="readiness">Continue to Readiness Check ${icon('arrowRight')}</button>
+    </div>
+  </div>`;
+}
+
+/* ================= JOURNEY 2 ================= */
+function screenJ2Start(){
+  return `<div class="stage">
+    <div class="card center" style="max-width:560px; margin:1.5rem auto; padding:2.5rem;">
+      <div class="icon-badge" style="width:64px; height:64px; margin:0 auto 1.2rem; background:var(--red-tint); color:var(--red);">${icon('bot')}</div>
+      <h2 style="font-size:1.3rem; margin-bottom:0.6rem;">Let's understand your business need</h2>
+      <p class="small" style="margin-bottom:1.6rem;">I'll ask you a few questions to understand your challenge and goals, then recommend the best solutions.</p>
+      <button class="btn btn-primary btn-block" data-action="goto" data-screen="j2_chat">Start Conversation ${icon('arrowRight')}</button>
+      <p class="small" style="margin-top:1rem;">${icon('shield')} Your information is secure and confidential</p>
+    </div>
+  </div>`;
+}
+
+function screenJ2Chat(){
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Step 2 · AI Conversation</div><h2 class="stage-title">Guided questions</h2></div>
+    <div class="grid chat-columns" style="grid-template-columns:1.6fr 1fr; gap:1.3rem;">
+      <div class="chat-panel">
+        <div class="understanding"><span class="small">AI Understanding</span><div class="bar"><i style="width:78%;"></i></div><span class="pct">78%</span></div>
+        <div class="msg-row ai"><div class="msg-avatar ai">${icon('bot')}</div><div class="bubble">What business challenge are you trying to solve?</div></div>
+        <div class="msg-row user"><div class="msg-avatar user">${icon('users')}</div><div class="bubble">We need better network coverage for enterprise customers in Spain.</div></div>
+        <div class="msg-row ai"><div class="msg-avatar ai">${icon('bot')}</div><div class="bubble">Got it. Which areas or cities are most affected?</div></div>
+        <div class="msg-row user"><div class="msg-avatar user">${icon('users')}</div><div class="bubble">Madrid, Barcelona and Valencia.</div></div>
+        <div class="msg-row ai"><div class="msg-avatar ai">${icon('bot')}</div><div class="bubble">Is this related to 4G, 5G, or both?</div></div>
+        <div class="choice-row">
+          ${['4G','5G','Both','Not sure'].map(t=>`<span class="choice-pill ${t==='Both'?'chosen':''}">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div class="summary-panel">
+        <h4>Live Summary (Auto-generated)</h4>
+        ${[
+          ['target','Business Goal','Improve coverage','red'],
+          ['globe','Market','Spain','blue'],
+          ['wifi','Technology','4G, 5G','teal'],
+          ['users','Customer Segment','Enterprise','navy'],
+          ['gauge','Priority','High','orange'],
+          ['bulb','Business Driver','Revenue Growth','purple'],
+          ['sparkle','Strategic Objective','Improve Customer Experience','red'],
+        ].map(([ic,k,v,c])=>`<div class="summary-item"><div class="ic" style="background:var(--${c}-tint); color:var(--${c});">${icon(ic)}</div><div><div class="k">${k}</div><div class="v">${v}</div></div><span class="check">${icon('check')}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="foot-nav"><span></span><button class="btn btn-primary" data-action="goto" data-screen="j2_analysis">Continue to Requirement Analysis ${icon('arrowRight')}</button></div>
+  </div>`;
+}
+
+function screenJ2Analysis(){
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Step 3 · AI Requirement Analysis</div><h2 class="stage-title">Here's what the AI understood</h2></div>
+    <div class="score-grid">
+      <div class="score-card"><div class="lbl">Requirement Understanding</div><div class="num">92%</div></div>
+      <div class="score-card"><div class="lbl">Information Completeness</div><div class="num">88%</div></div>
+      <div class="score-card"><div class="lbl">Confidence Score</div><div class="num" style="font-size:1.3rem;">High</div></div>
+    </div>
+    <div class="section-title">AI Extracted Insights</div>
+    <div class="insight-grid">
+      ${[
+        ['Business Challenge','Coverage gaps in key enterprise areas'],
+        ['Desired Outcome','Reliable 4G/5G coverage for enterprise users'],
+        ['Impact Area','Madrid, Barcelona, Valencia'],
+        ['Key KPI','Improve network availability'],
+        ['Urgency','High'],
+        ['Estimated Impact','High'],
+      ].map(([k,v])=>`<div class="insight-item"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
+    </div>
+    <div class="foot-nav"><span></span><button class="btn btn-primary" data-action="goto" data-screen="j2_recs">View Recommended Solutions ${icon('arrowRight')}</button></div>
+  </div>`;
+}
+
+function screenJ2Recs(){
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Step 4 · AI Solution Recommendations</div><h2 class="stage-title">Top matches for your requirements</h2></div>
+    ${RECS.map((r,i)=>`
+      <div class="rec-row" data-action="pick-rec" data-idx="${i}">
+        ${iconBadge('wifi', i===0?'red':i===1?'blue':'purple')}
+        <div class="body"><div class="title">${r.name}</div><div class="desc">${r.desc}</div>
+          <div style="display:flex; gap:0.35rem; margin-top:0.5rem;">${r.badges.map(tagEl).join('')}</div></div>
+        <div class="match"><div class="pct">${r.match}%</div><div class="lbl">Match</div></div>
+      </div>`).join('')}
+    <p class="small">View all solutions ${icon('chevronRight')}</p>
+  </div>`;
+}
+
+function screenJ2Compare(){
+  const r = state.rec;
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Step 5 · Solution Details &amp; Comparison</div>
+      <div style="display:flex; align-items:center; gap:0.8rem;"><h2 class="stage-title">${r.name}</h2><span class="tag tag-red">${r.match}% Match</span></div>
+      <p class="stage-sub">${r.desc}</p></div>
+    ${tabsRow(['Overview','Business Benefits','Use Cases','Architecture','Success Stories','Pricing'],'Overview')}
+    <div class="stat-strip">
+      ${r.outcomes.map(o=>`<div class="stat-box"><div class="num" style="font-size:0.98rem;">${o.v}</div><div class="lbl">${o.k}</div></div>`).join('')}
+    </div>
+    <div class="detail-actions">
+      <button class="btn btn-secondary" data-action="noop">${icon('sparkle')} Ask AI</button>
+      <button class="btn btn-secondary" data-action="noop">${icon('layers')} Compare</button>
+      <button class="btn btn-primary" data-action="goto" data-screen="j2_story">Select This Solution ${icon('arrowRight')}</button>
+    </div>
+  </div>`;
+}
+
+function screenJ2Story(){
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Step 6 · Similar Success Stories</div><h2 class="stage-title">See how others solved similar challenges</h2></div>
+    <div class="story-card">
+      <div class="story-img">${icon('factory')}</div>
+      <div class="story-body">
+        <h3 style="font-size:1.05rem;">Manufacturing Company — Germany</h3>
+        <p class="small" style="margin:0.4rem 0 1rem;">Private 5G network for smart factory and connected operations.</p>
+        <div class="stat-strip" style="grid-template-columns:repeat(4,1fr); margin:0;">
+          <div class="stat-box"><div class="num">30%</div><div class="lbl">Productivity Increase</div></div>
+          <div class="stat-box"><div class="num">25%</div><div class="lbl">Downtime Reduction</div></div>
+          <div class="stat-box"><div class="num">18%</div><div class="lbl">Cost Savings</div></div>
+          <div class="stat-box"><div class="num">12mo</div><div class="lbl">Implementation Time</div></div>
+        </div>
+      </div>
+    </div>
+    <p class="small mt">View all success stories ${icon('chevronRight')}</p>
+    <div class="foot-nav"><span></span><button class="btn btn-primary" data-action="goto" data-screen="j2_impact">Continue ${icon('arrowRight')}</button></div>
+  </div>`;
+}
+
+function screenJ2Impact(){
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Step 7 · Impact &amp; Effort Estimation</div><h2 class="stage-title">What this means for delivery</h2></div>
+    <div class="grid grid-3">
+      <div class="card"><h4 style="font-size:0.9rem; margin-bottom:0.8rem;">Impacted Areas</h4>
+        <div class="checklist">${['RAN','Core Network','Transmission','IT Systems','Security','Operations'].map(a=>`<div class="item"><span class="tick">${icon('check')}</span>${a}</div>`).join('')}</div>
+      </div>
+      <div class="card"><h4 style="font-size:0.9rem; margin-bottom:0.8rem;">Effort Estimate</h4>
+        ${kvTable({'Complexity':'High','T-Shirt Size':'L','Duration':'6–9 months','Effort':'320–450 hrs'})}
+      </div>
+      <div class="card center"><h4 style="font-size:0.9rem; margin-bottom:0.8rem;">Confidence</h4>
+        <div class="gen-ring" style="--pct:85%; margin-bottom:0.8rem;"><span style="position:relative; font-family:var(--font-display); font-weight:700; font-size:1.3rem;">85%</span></div>
+        <p class="small">Based on similar projects &amp; AI analysis</p>
+      </div>
+    </div>
+    <div class="foot-nav"><span></span><button class="btn btn-primary" data-action="goto" data-screen="j2_review">Continue ${icon('arrowRight')}</button></div>
+  </div>`;
+}
+
+function screenJ2Review(){
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Step 8 · Review &amp; Confirm Your Demand</div><h2 class="stage-title">Almost there</h2></div>
+    <div class="grid grid-2">
+      <div class="card"><h4 style="font-size:0.9rem; margin-bottom:0.8rem;">Summary</h4>
+        ${kvTable({'Business Goal':'Improve coverage for enterprise customers','Solution':state.rec?state.rec.name:'Private 5G Network','Market':'Spain (Madrid, Barcelona, Valencia)','Priority':'High','Estimated Timeline':'6–9 months'})}
+      </div>
+      <div class="card"><h4 style="font-size:0.9rem; margin-bottom:0.8rem;">AI Generated Demand Preview</h4>
+        <div class="checklist">${['Executive Summary','Business Benefits','Technical Requirements','Impact Assessment','Cost Estimate','Risk Assessment'].map(a=>`<div class="item"><span class="tick">${icon('check')}</span>${a}</div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="foot-nav"><span></span><button class="btn btn-primary" data-action="goto" data-screen="j2_generate">Generate Full Demand ${icon('arrowRight')}</button></div>
+  </div>`;
+}
+
+function screenJ2Generate(){
+  const nextLine = ARCH==='pega'
+    ? 'Review the AI-generated demand form before it is routed to Pega.'
+    : 'Review the AI-generated demand form before confirming your case.';
+  return `<div class="stage">
+    <div class="grid grid-2" style="align-items:center;">
+      <div class="card gen-panel">
+        <div class="gen-ring" style="--pct:90%;"><span style="position:relative; font-family:var(--font-display); font-weight:700; font-size:1.1rem;">90%</span></div>
+        <h3>AI is generating your demand form…</h3>
+        <p>This usually takes a few seconds.</p>
+        <div class="checklist" style="text-align:left; max-width:260px; margin:1.2rem auto 0;">
+          ${['Extracting information','Mapping to catalogue','Analysing impact','Preparing recommendations'].map(a=>`<div class="item"><span class="tick">${icon('check')}</span>${a}</div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="font-size:0.9rem; margin-bottom:0.6rem;">Next Step</h4>
+        <p class="small" style="margin-bottom:1rem;">${nextLine}</p>
+        <p class="small" style="margin-bottom:1.2rem;">You'll be able to:</p>
+        <div class="checklist">${['Review all details','Edit any information','Add attachments','Confirm & submit'].map(a=>`<div class="item"><span class="tick">${icon('check')}</span>${a}</div>`).join('')}</div>
+        <button class="btn btn-primary btn-block mt" data-action="goto" data-screen="readiness">Continue to Readiness Check ${icon('arrowRight')}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= READINESS (shared) ================= */
+function screenReadiness(){
+  const r = state.readiness;
+  const {phase, complete} = computePhase(r);
+  const phaseObj = phase ? PHASES.find(p=>p.id===phase) : null;
+  const phaseIdx = phase ? PHASES.findIndex(p=>p.id===phase) : -1;
+
+  return `<div class="stage">
+    <div class="stage-head"><div class="eyebrow">Delivery Readiness Check</div>
+      <h2 class="stage-title">A few quick questions decide where this enters delivery</h2>
+      <p class="stage-sub">Based on the Presales Engagement &amp; Delivery Model — your answers determine the recommended entry phase.</p></div>
+
+    ${QUESTIONS.map((q,i)=>{
+      if(q.key==='delivery'){
+        return `<div class="q-card"><div class="q-num">${i+1}</div><div class="q-body">
+          <div class="q-title">${q.title}</div><div class="q-sub">${q.sub}</div>
+          <div class="toggle-row">
+            <button class="toggle-btn yes ${r.delivery===true?'on':''}" data-action="answer" data-key="delivery" data-val="true">Yes</button>
+            <button class="toggle-btn no ${r.delivery===false?'on':''}" data-action="answer" data-key="delivery" data-val="false">No</button>
+          </div>
+          ${r.delivery===true ? `<div class="delivery-select">${['PoC','MVP','Pilot','Full Solution'].map(o=>`<span class="delivery-opt ${state.deliveryOpt===o?'on':''}" data-action="delivery-opt" data-opt="${o}">${o}</span>`).join('')}</div>` : ''}
+        </div></div>`;
+      }
+      return `<div class="q-card"><div class="q-num">${i+1}</div><div class="q-body">
+        <div class="q-title">${q.title}</div><div class="q-sub">${q.sub}</div>
+        <div class="toggle-row">
+          <button class="toggle-btn yes ${r[q.key]===true?'on':''}" data-action="answer" data-key="${q.key}" data-val="true">Yes</button>
+          <button class="toggle-btn no ${r[q.key]===false?'on':''}" data-action="answer" data-key="${q.key}" data-val="false">No</button>
+        </div>
+      </div></div>`;
+    }).join('')}
+
+    ${complete ? `
+      <div class="phase-result">
+        <div class="lbl">Recommended entry point</div>
+        <h3>${phaseObj.label}</h3>
+        <p class="small" style="color:var(--red-dark);">${phase==='handover' ? 'Every gate is clear — this demand is ready to hand over straight into delivery.' : `The first unmet gate is "${QUESTIONS.find(q=>q.failPhase===phase).title}" — so delivery should start at ${phaseObj.label}.`}</p>
+        <div class="phase-tracker">
+          ${PHASES.map((p,i)=>`<span class="phase-chip ${i<phaseIdx?'complete':i===phaseIdx?'current':''}">${p.label}</span>`).join('')}
+        </div>
+        <div class="deliverable-list">${phaseObj.deliverables.map(d=>`<div class="d">${d}</div>`).join('')}</div>
+      </div>
+    ` : `<div class="card center small" style="padding:1.3rem;">Answer all ${QUESTIONS.length} questions to see your recommended entry point.</div>`}
+
+    <div class="foot-nav"><span></span>
+      <button class="btn btn-primary" data-action="goto" data-screen="final" ${complete?'':'disabled'}>
+        ${ARCH==='pega' ? 'Route to Pega' : 'Create Case'} ${icon('arrowRight')}
+      </button>
+    </div>
+  </div>`;
+}
+
+/* ================= FINAL (architecture-specific) ================= */
+function screenFinal(){
+  const {phase} = computePhase(state.readiness);
+  const phaseObj = PHASES.find(p=>p.id===phase) || PHASES[0];
+  const phaseIdx = PHASES.findIndex(p=>p.id===phaseObj.id);
+  const caseRef = (ARCH==='pega'?'PEGA-DEM-':'CASE-') + (20000+Math.floor(Math.random()*900));
+
+  if(ARCH==='pega'){
+    return `<div class="stage">
+      <div class="handoff-wrap">
+        <div class="handoff-icon">${icon('route')}</div>
+        <h2 style="font-size:1.5rem;">Your demand is on its way to Pega</h2>
+        <p class="small" style="margin-top:0.5rem;">Readiness check complete — recommended entry point is <strong style="color:var(--ink);">${phaseObj.label}</strong>.</p>
+        <div class="case-ref">Case reference: ${caseRef}</div>
+        <div class="handoff-strip">
+          <div class="handoff-box"><div class="t">This Platform</div><div class="d">Discovery, Catalogue &amp; AI Qualification</div></div>
+          <span class="handoff-arrow">${icon('arrowRight')}</span>
+          <div class="handoff-box pega"><div class="t">Pega Case Management</div><div class="d">${phaseObj.label} onward — owned in Pega</div></div>
+        </div>
+        <div class="next-steps">
+          <h4>What happens next in Pega</h4>
+          <div class="checklist">
+            <div class="item"><span class="tick">${icon('check')}</span>Case created at the ${phaseObj.label} phase</div>
+            <div class="item"><span class="tick">${icon('check')}</span>${phaseObj.deliverables.join(' and ')} tracked as deliverables</div>
+            <div class="item"><span class="tick">${icon('check')}</span>Delivery lead notified to pick up the case</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.7rem; justify-content:center; margin-top:1.8rem; flex-wrap:wrap;">
+          <button class="btn btn-navy" data-action="noop">${icon('external')} Open in Pega</button>
+          <button class="btn btn-secondary" data-action="noop">${icon('download')} Download demand summary</button>
+          <button class="btn btn-ghost" data-action="restart">Start a new demand</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="stage">
+    <div class="dash-wrap">
+      <div class="dash-head">${iconBadge('checkCircle','red')}
+        <div><h2 style="font-size:1.4rem;">Case ${caseRef} created</h2><p class="small">Tracked entirely in this platform — recommended entry point is ${phaseObj.label}.</p></div>
+      </div>
+      <div class="tracker-row">
+        ${PHASES.map((p,i)=>`
+          <div class="tracker-node ${i<phaseIdx?'complete':i===phaseIdx?'current':''}">
+            <div class="tracker-connector"></div>
+            <div class="tracker-dot">${i<phaseIdx?icon('check'):(i+1)}</div>
+            <div class="tracker-lbl">${p.label}</div>
+          </div>`).join('')}
+      </div>
+      <div class="deliverable-card">
+        <h4 style="font-size:0.92rem; margin-bottom:0.8rem;">Deliverables for ${phaseObj.label}</h4>
+        <div class="checklist">${phaseObj.deliverables.map(d=>`<div class="item"><span class="tick" style="background:var(--surface-alt); color:var(--faint); border:1.5px dashed var(--line);"></span>${d}</div>`).join('')}</div>
+        <p class="small mt">Your case stays in this platform end-to-end — track progress, deliverables and approvals here. There's no handoff to another system.</p>
+      </div>
+      <div style="display:flex; gap:0.7rem; margin-top:1.6rem; flex-wrap:wrap;">
+        <button class="btn btn-primary" data-action="noop">${icon('arrowRight')} Go to My Case</button>
+        <button class="btn btn-secondary" data-action="noop">${icon('download')} Download demand summary</button>
+        <button class="btn btn-ghost" data-action="restart">Start a new demand</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= RENDER / ROUTER ================= */
+function render(scrollTop){
+  const app = document.getElementById('app');
+  let html = renderTopbar() + renderRail() + `<div class="main">`;
+  switch(state.screen){
+    case 'landing': html += screenLanding(); break;
+    case 'j1_catalogue': html += screenJ1Catalogue(); break;
+    case 'j1_product': html += screenJ1Product(); break;
+    case 'j1_services': html += screenJ1Services(); break;
+    case 'j1_service': html += screenJ1Service(); break;
+    case 'j1_solution': html += screenJ1Solution(); break;
+    case 'j2_start': html += screenJ2Start(); break;
+    case 'j2_chat': html += screenJ2Chat(); break;
+    case 'j2_analysis': html += screenJ2Analysis(); break;
+    case 'j2_recs': html += screenJ2Recs(); break;
+    case 'j2_compare': html += screenJ2Compare(); break;
+    case 'j2_story': html += screenJ2Story(); break;
+    case 'j2_impact': html += screenJ2Impact(); break;
+    case 'j2_review': html += screenJ2Review(); break;
+    case 'j2_generate': html += screenJ2Generate(); break;
+    case 'readiness': html += screenReadiness(); break;
+    case 'final': html += screenFinal(); break;
+    default: html += screenLanding();
+  }
+  html += `</div>`;
+  app.innerHTML = html;
+  if(scrollTop) window.scrollTo({top:0});
+}
+
+document.addEventListener('click', (e)=>{
+  const t = e.target.closest('[data-action]');
+  if(!t) return;
+  const action = t.dataset.action;
+  if(action==='start-journey'){ state.journey = t.dataset.journey; goto(state.journey==='known' ? 'j1_catalogue' : 'j2_start'); }
+  else if(action==='goto'){ if(t.disabled) return; goto(t.dataset.screen); }
+  else if(action==='pick-product'){ state.product = PRODUCTS.find(p=>p.id===t.dataset.id); goto('j1_product'); }
+  else if(action==='pick-service'){ state.service = SERVICES[t.dataset.id]; goto('j1_service'); }
+  else if(action==='pick-rec'){ state.rec = RECS[+t.dataset.idx]; goto('j2_compare'); }
+  else if(action==='answer'){ state.readiness[t.dataset.key] = t.dataset.val==='true'; render(false); }
+  else if(action==='delivery-opt'){ state.deliveryOpt = t.dataset.opt; render(false); }
+  else if(action==='restart'){ resetState(); render(true); }
+  else if(action==='noop'){ /* demo-only control */ }
+});
+
+render(false);
+
+</script>
+</body>
+</html>
