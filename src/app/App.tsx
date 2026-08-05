@@ -803,7 +803,7 @@ function Topbar({ state, onRestart, onDashboard }: { state: AppState; onRestart:
 }
 
 // ─── JOURNEY RAIL ──────────────────────────────────────────────────────────
-function JourneyRail({ state }: { state: AppState }) {
+function JourneyRail({ state, onNavigate }: { state: AppState; onNavigate: (screen: Screen) => void }) {
   if (state.screen === "landing" || state.screen === "dashboard") return null;
   const steps = state.journey === "known" ? J1_STEPS : J2_STEPS;
   const labels = state.journey === "known" ? J1_LABELS : J2_LABELS;
@@ -822,22 +822,28 @@ function JourneyRail({ state }: { state: AppState }) {
           const done = i < idx;
           const active = i === idx;
           const isFinal = i === steps.length - 1;
+          const reachable = i <= idx;
           return (
             <div key={s} className="flex items-center gap-0">
-              <div className="flex items-center gap-1.5 flex-shrink-0">
+              <button
+                onClick={() => reachable && onNavigate(s)}
+                disabled={!reachable}
+                aria-label={labels[i]}
+                className={`flex items-center gap-1.5 flex-shrink-0 bg-transparent border-0 p-0 ${reachable ? "cursor-pointer" : "cursor-not-allowed"}`}
+              >
                 <motion.div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[0.65rem] font-bold border-2 transition-all ${done ? "bg-[var(--red)] border-[var(--red)] text-white" : active ? "border-[var(--red)] text-[var(--red)] bg-white shadow-[0_0_0_4px_var(--red-tint)]" : "border-[var(--line)] text-[var(--faint)] bg-white"} ${isFinal && !done && !active ? "rounded-lg border-dashed border-[var(--navy)] text-[var(--navy)]" : ""}`}
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[0.65rem] font-bold border-2 transition-all ${done ? "bg-[var(--red)] border-[var(--red)] text-white" : active ? "border-[var(--red)] text-[var(--red)] bg-white shadow-[0_0_0_4px_var(--red-tint)]" : "border-[var(--line)] text-[var(--faint)] bg-white"} ${isFinal && !done && !active ? "rounded-lg border-dashed border-[var(--navy)] text-[var(--navy)]" : ""} ${reachable && !active ? "hover:scale-110" : ""}`}
                   animate={active ? { scale: [1, 1.05, 1] } : {}}
                   transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 2 }}
                 >
                   {done ? <Check size={10} /> : i + 1}
                 </motion.div>
                 {(!compact || active) && (
-                  <span className={`text-[0.7rem] whitespace-nowrap font-semibold ${done ? "text-[var(--ink-2)]" : active ? "text-[var(--ink)]" : "text-[var(--faint)]"}`}>
+                  <span className={`text-[0.7rem] whitespace-nowrap font-semibold transition-colors ${done ? "text-[var(--ink-2)] hover:text-[var(--red)]" : active ? "text-[var(--ink)]" : "text-[var(--faint)]"}`}>
                     {labels[i]}
                   </span>
                 )}
-              </div>
+              </button>
               {i < steps.length - 1 && (
                 <div className={`h-px flex-1 mx-1.5 min-w-3 ${done ? "bg-[var(--red)]" : (i === steps.length - 2 ? "border-t border-dashed border-[var(--faint)] bg-transparent" : "bg-[var(--line)]")}`} style={{ width: 20 }} />
               )}
@@ -2219,7 +2225,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col" style={{ fontFamily: "var(--font-body)", backgroundColor: "var(--surface-alt)", color: "var(--ink)", WebkitFontSmoothing: "antialiased" }}>
       {/* MARKER-MAKE-KIT-INVOKED */}
       <Topbar state={state} onRestart={onRestart} onDashboard={() => goto("dashboard")} />
-      <JourneyRail state={state} />
+      <JourneyRail state={state} onNavigate={goto} />
       <main className="flex-1 px-7 py-8 pb-16">
         <AnimatePresence mode="wait">
           <PageTransition k={state.screen}>
