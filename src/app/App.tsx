@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  ResponsiveContainer, AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
+  ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from "recharts";
 import {
@@ -627,11 +627,28 @@ const DEMAND_TREND = [
   { month: "Aug", known: 28, guided: 27 },
 ];
 
-const TOP_PRODUCTS = [
-  { name: "Private 5G Network", count: 42 },
-  { name: "SD-WAN Connect", count: 35 },
-  { name: "Network Analytics", count: 27 },
-  { name: "Cloud Connect", count: 19 },
+const PRODUCT_DEMAND = [
+  { name: "Private 5G Network", count: 42, value: 512000 },
+  { name: "SD-WAN Connect", count: 35, value: 287000 },
+  { name: "Network Analytics", count: 27, value: 198000 },
+  { name: "Cloud Connect", count: 19, value: 156000 },
+];
+
+const SERVICE_DEMAND = [
+  { id: "radio", count: 38, value: 159600 },
+  { id: "core", count: 34, value: 197200 },
+  { id: "sim", count: 30, value: 27000 },
+  { id: "firewall", count: 26, value: 57200 },
+  { id: "cloudHosting", count: 24, value: 74400 },
+  { id: "sdwanSvc", count: 22, value: 14300 },
+  { id: "monitoring", count: 20, value: 6000 },
+  { id: "networkMgmt", count: 18, value: 7200 },
+  { id: "cloudConnectSvc", count: 16, value: 41600 },
+  { id: "edgeCompute", count: 14, value: 26600 },
+  { id: "support247", count: 12, value: 14400 },
+  { id: "vmHosting", count: 10, value: 11000 },
+  { id: "cloudBackup", count: 7, value: 9800 },
+  { id: "fieldServices", count: 5, value: 4000 },
 ];
 
 const CATEGORY_SPLIT = [
@@ -643,15 +660,6 @@ const CATEGORY_SPLIT = [
   { name: "Digital Services", value: 5 },
 ];
 const PIE_COLORS = ["var(--red)", "var(--navy)", "var(--teal)", "var(--purple)", "var(--orange)", "var(--blue)"];
-
-const FUNNEL_STAGES = [
-  { label: "Discover", count: 120 },
-  { label: "Design", count: 95 },
-  { label: "Scope", count: 74 },
-  { label: "Plan", count: 58 },
-  { label: "Commit", count: 41 },
-  { label: "Handover", count: 33 },
-];
 
 const RECENT_DEMANDS = [
   { ref: "PEGA-DEM-20481", name: "Private 5G — Manufacturing Site", phase: "Design", journey: "Known solution", date: "2 Aug 2026" },
@@ -2162,11 +2170,34 @@ function StatCard({ icon, label, value, sub, color }: { icon: string; label: str
 
 function Dashboard({ onBack }: { onBack: () => void }) {
   const totalDemands = DEMAND_TREND.reduce((sum, m) => sum + m.known + m.guided, 0);
+  const firstMonth = DEMAND_TREND[0];
   const lastMonth = DEMAND_TREND[DEMAND_TREND.length - 1];
   const prevMonth = DEMAND_TREND[DEMAND_TREND.length - 2];
   const momGrowth = Math.round((((lastMonth.known + lastMonth.guided) - (prevMonth.known + prevMonth.guided)) / (prevMonth.known + prevMonth.guided)) * 100);
-  const conversionRate = Math.round((FUNNEL_STAGES[FUNNEL_STAGES.length - 1].count / FUNNEL_STAGES[0].count) * 100);
-  const maxFunnel = FUNNEL_STAGES[0].count;
+
+  const demandItems = [
+    ...PRODUCT_DEMAND.map((d) => {
+      const p = PRODUCTS.find((pr) => pr.name === d.name);
+      return { type: "Product", name: d.name, icon: p?.icon || "briefcase", color: p?.color || "navy", count: d.count, value: d.value };
+    }),
+    ...SERVICE_DEMAND.map((d) => {
+      const s = SERVICES[d.id];
+      return { type: "Service", name: s.name, icon: s.icon, color: s.color, count: d.count, value: d.value };
+    }),
+  ];
+  const mostRequested = [...demandItems].sort((a, b) => b.count - a.count).slice(0, 5);
+  const leastRequested = [...demandItems].sort((a, b) => a.count - b.count).slice(0, 5);
+  const totalPipelineValue = demandItems.reduce((sum, d) => sum + d.value, 0);
+
+  const guidedShareFirst = Math.round((firstMonth.guided / (firstMonth.known + firstMonth.guided)) * 100);
+  const guidedShareLast = Math.round((lastMonth.guided / (lastMonth.known + lastMonth.guided)) * 100);
+  const guidedShareDelta = guidedShareLast - guidedShareFirst;
+
+  const aiInsights = [
+    `${mostRequested[0].name} is leading demand with ${mostRequested[0].count} requests and €${mostRequested[0].value.toLocaleString()} in pipeline value — prioritise delivery capacity and account coverage here.`,
+    `${leastRequested[0].name} has the lowest uptake (${leastRequested[0].count} requests, €${leastRequested[0].value.toLocaleString()} value) — consider a bundled promotion or awareness push to lift adoption.`,
+    `AI-guided journeys now make up ${guidedShareLast}% of monthly demand, ${guidedShareDelta >= 0 ? "up" : "down"} ${Math.abs(guidedShareDelta)}pp since Jan — worth expanding AI discovery coverage into underrepresented categories.`,
+  ];
 
   return (
     <div className="max-w-[1180px] mx-auto">
@@ -2185,7 +2216,7 @@ function Dashboard({ onBack }: { onBack: () => void }) {
 
       <div className="grid grid-cols-4 gap-3 mb-5">
         <StatCard icon="activity" label="Total demands (8 mo)" value={`${totalDemands}`} sub={`+${momGrowth}% vs last month`} color="red" />
-        <StatCard icon="checkCircle" label="Conversion to handover" value={`${conversionRate}%`} color="green" />
+        <StatCard icon="euro" label="Total pipeline value" value={`€${Math.round(totalPipelineValue / 1000).toLocaleString()}K`} color="green" />
         <StatCard icon="gauge" label="Avg readiness score" value="82%" color="teal" />
         <StatCard icon="clock" label="Avg time to route" value="4.2 days" color="navy" />
       </div>
@@ -2232,38 +2263,57 @@ function Dashboard({ onBack }: { onBack: () => void }) {
         </div>
       </div>
 
-      <div className="grid gap-3 mb-3" style={{ gridTemplateColumns: "1fr 1.3fr" }}>
+      <div className="grid gap-3 mb-3" style={{ gridTemplateColumns: "1fr 1fr" }}>
         <div className="bg-white border border-[var(--line)] rounded-xl p-5">
-          <h4 className="text-[0.9rem] font-bold text-[var(--ink)] mb-3">Top requested solutions</h4>
-          <div style={{ height: 200 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={TOP_PRODUCTS} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
-                <XAxis type="number" tick={{ fontSize: 11, fill: "var(--muted-color)" }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="name" type="category" width={130} tick={{ fontSize: 11, fill: "var(--ink-2)" }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 10, border: "1px solid var(--line)", fontSize: 12 }} />
-                <Bar dataKey="count" fill="var(--red)" radius={[0, 6, 6, 0]} barSize={16} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-        <div className="bg-white border border-[var(--line)] rounded-xl p-5">
-          <h4 className="text-[0.9rem] font-bold text-[var(--ink)] mb-3">Delivery funnel — demands by phase</h4>
+          <h4 className="text-[0.9rem] font-bold text-[var(--ink)] mb-1">Most requested — products &amp; services</h4>
+          <p className="text-[0.76rem] text-[var(--muted-color)] mb-3">Ranked by request volume</p>
           <div className="space-y-2.5">
-            {FUNNEL_STAGES.map((f) => (
-              <div key={f.label} className="flex items-center gap-3">
-                <span className="text-[0.78rem] text-[var(--ink-2)] font-semibold w-20 flex-shrink-0">{f.label}</span>
-                <div className="flex-1 h-4 bg-[var(--line-soft)] rounded-full overflow-hidden">
-                  <motion.div
-                    className="h-full bg-[var(--red)] rounded-full"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${(f.count / maxFunnel) * 100}%` }}
-                    transition={{ duration: 0.8, ease: "easeOut" }}
-                  />
+            {mostRequested.map((item) => (
+              <div key={`${item.type}-${item.name}`} className="flex items-center gap-3">
+                <IconBadge name={item.icon} color={item.color} size="sm" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-bold text-[0.85rem] text-[var(--ink)] truncate">{item.name}</span>
+                    <Badge label={item.type} color={item.type === "Product" ? "navy" : "teal"} />
+                  </div>
+                  <div className="text-[0.72rem] text-[var(--muted-color)] mt-0.5">{item.count} requests · €{item.value.toLocaleString()} value</div>
                 </div>
-                <span className="text-[0.78rem] font-bold text-[var(--ink)] w-8 text-right flex-shrink-0">{f.count}</span>
               </div>
             ))}
           </div>
+        </div>
+        <div className="bg-white border border-[var(--line)] rounded-xl p-5">
+          <h4 className="text-[0.9rem] font-bold text-[var(--ink)] mb-1">Least requested — growth opportunities</h4>
+          <p className="text-[0.76rem] text-[var(--muted-color)] mb-3">Lowest request volume</p>
+          <div className="space-y-2.5">
+            {leastRequested.map((item) => (
+              <div key={`${item.type}-${item.name}`} className="flex items-center gap-3">
+                <IconBadge name={item.icon} color={item.color} size="sm" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-bold text-[0.85rem] text-[var(--ink)] truncate">{item.name}</span>
+                    <Badge label={item.type} color={item.type === "Product" ? "navy" : "teal"} />
+                  </div>
+                  <div className="text-[0.72rem] text-[var(--muted-color)] mt-0.5">{item.count} requests · €{item.value.toLocaleString()} value</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white border-[1.5px] border-[var(--purple)] bg-[var(--purple-tint)] rounded-xl p-5 mb-3 flex gap-4">
+        <IconBadge name="sparkle" color="purple" size="md" />
+        <div>
+          <h4 className="text-[0.9rem] font-bold text-[var(--ink)] mb-2" style={{ fontFamily: "var(--font-display)" }}>AI Recommendation</h4>
+          <ul className="space-y-1.5">
+            {aiInsights.map((insight, i) => (
+              <li key={i} className="text-[0.82rem] text-[var(--ink-2)] leading-relaxed flex gap-2">
+                <span className="text-[var(--purple)] flex-shrink-0">•</span>
+                {insight}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
