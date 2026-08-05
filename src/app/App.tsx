@@ -10,7 +10,7 @@ import {
   Lightbulb, Route, MessageCircle, Building, Headphones, Sparkles,
   Factory, Gauge, Smartphone, Monitor, Globe, Laptop, Download, FileText,
   ExternalLink, Search, Filter, CheckCircle, RotateCcw, Zap,
-  LayoutDashboard, TrendingUp, Activity, Euro, Boxes, Plug, MapPin, Lock,
+  LayoutDashboard, TrendingUp, Activity, Euro, Boxes, Plug, MapPin, Lock, X,
 } from "lucide-react";
 
 // ─── MARKER ────────────────────────────────────────────────────────────────
@@ -761,10 +761,6 @@ function Topbar({ state, onRestart, onDashboard }: { state: AppState; onRestart:
         <span className="font-bold text-[1.05rem]" style={{ fontFamily: "var(--font-display)" }}>
           Demand Intelligence Platform
         </span>
-        <span className="flex items-center gap-1.5 text-[0.67rem] font-medium tracking-widest text-[var(--muted-color)] bg-[var(--surface-alt)] border border-[var(--line)] rounded-full px-2.5 py-1" style={{ fontFamily: "var(--font-mono)" }}>
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--navy)]" />
-          Route to Pega
-        </span>
       </div>
       <div className="flex items-center gap-3">
         {state.journey && (
@@ -977,7 +973,7 @@ function J1Catalogue({ onProduct }: { onProduct: (id: string) => void }) {
   );
 }
 
-function J1Product({ p, onBack, onNext }: { p: typeof PRODUCTS[0]; onBack: () => void; onNext: () => void }) {
+function J1Product({ p, onBack, onNext, onAskAI }: { p: typeof PRODUCTS[0]; onBack: () => void; onNext: () => void; onAskAI: () => void }) {
   const [tab, setTab] = useState<string>("Overview");
   const includedServices = p.services.map((id) => SERVICES[id]).filter(Boolean);
 
@@ -1081,7 +1077,7 @@ function J1Product({ p, onBack, onNext }: { p: typeof PRODUCTS[0]; onBack: () =>
 
           <div className="flex gap-2.5 pt-4 border-t border-[var(--line)]">
             <Btn variant="secondary"><Layers size={15} /> Compare</Btn>
-            <Btn variant="secondary"><Sparkles size={15} /> Ask AI</Btn>
+            <Btn variant="secondary" onClick={onAskAI}><Sparkles size={15} /> Ask AI</Btn>
             <Btn onClick={onNext}>View Services <ArrowRight size={15} /></Btn>
           </div>
         </div>
@@ -1091,7 +1087,7 @@ function J1Product({ p, onBack, onNext }: { p: typeof PRODUCTS[0]; onBack: () =>
 }
 
 function J1Services({
-  selectedServices, onToggle, onService, onNext, onSelectAll, onClearAll,
+  selectedServices, onToggle, onService, onNext, onSelectAll, onClearAll, onAskAI,
 }: {
   selectedServices: string[];
   onToggle: (id: string) => void;
@@ -1099,6 +1095,7 @@ function J1Services({
   onNext: () => void;
   onSelectAll: () => void;
   onClearAll: () => void;
+  onAskAI: () => void;
 }) {
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [activeDomain, setActiveDomain] = useState(SERVICE_DOMAINS[0]);
@@ -1176,7 +1173,7 @@ function J1Services({
           <div className="flex justify-between items-center gap-2.5 pt-4 mt-2 border-t border-[var(--line)]">
             <span className="text-[0.8rem] text-[var(--muted-color)]">{selectedCount} service{selectedCount === 1 ? "" : "s"} selected across {SERVICE_DOMAINS.length} domains</span>
             <div className="flex gap-2.5">
-              <Btn variant="secondary"><Sparkles size={15} /> Ask AI</Btn>
+              <Btn variant="secondary" onClick={onAskAI}><Sparkles size={15} /> Ask AI</Btn>
               <Btn onClick={onNext} disabled={selectedCount === 0}>Next <ArrowRight size={15} /></Btn>
             </div>
           </div>
@@ -1186,8 +1183,8 @@ function J1Services({
   );
 }
 
-function J1Service({ s, selected, onToggle, onBack }: {
-  s: typeof SERVICES[string]; selected: boolean; onToggle: () => void; onBack: () => void;
+function J1Service({ s, selected, onToggle, onBack, onAskAI }: {
+  s: typeof SERVICES[string]; selected: boolean; onToggle: () => void; onBack: () => void; onAskAI: () => void;
 }) {
   const [tab, setTab] = useState<string>("Overview");
   return (
@@ -1243,8 +1240,7 @@ function J1Service({ s, selected, onToggle, onBack }: {
           {tab === "Related Assets" && <BulletList items={s.relatedAssets} icon="file" color="orange" />}
 
           <div className="flex gap-2.5 pt-5 mt-5 border-t border-[var(--line)]">
-            <Btn variant="secondary"><Link size={15} /> View APIs</Btn>
-            <Btn variant="secondary"><Sparkles size={15} /> Ask AI</Btn>
+            <Btn variant="secondary" onClick={onAskAI}><Sparkles size={15} /> Ask AI</Btn>
             <Btn variant={selected ? "secondary" : "primary"} onClick={onToggle}>
               {selected ? <><Check size={15} /> Included in Solution</> : <>Add to Solution <ArrowRight size={15} /></>}
             </Btn>
@@ -1286,7 +1282,7 @@ function J1Solution({ p, services, onNext }: {
       <div className="grid grid-cols-4 gap-3 mb-5">
         {[
           { icon: "checkCircle", label: "Services Selected", value: `${services.length}`, color: "red" },
-          { icon: "euro", label: "Estimated Monthly Cost", value: `€${totalCost.toLocaleString()}`, color: "green" },
+          { icon: "euro", label: "Estimated Cost", value: `€${totalCost.toLocaleString()}`, color: "green" },
           { icon: "boxes", label: "Total Resource Units", value: `${totalResources}`, color: "navy" },
           { icon: "layers", label: "Domains Covered", value: `${domainsCovered} of ${SERVICE_DOMAINS.length}`, color: "purple" },
         ].map((stat) => (
@@ -1582,7 +1578,7 @@ function J2Recs({ onRec }: { onRec: (idx: number) => void }) {
   );
 }
 
-function J2Compare({ r, onNext }: { r: typeof RECS[0]; onNext: () => void }) {
+function J2Compare({ r, onNext, onAskAI }: { r: typeof RECS[0]; onNext: () => void; onAskAI: () => void }) {
   return (
     <div className="max-w-[1180px] mx-auto">
       <div className="mb-5">
@@ -1603,7 +1599,7 @@ function J2Compare({ r, onNext }: { r: typeof RECS[0]; onNext: () => void }) {
         ))}
       </div>
       <div className="flex gap-2.5 pt-4 border-t border-[var(--line)]">
-        <Btn variant="secondary"><Sparkles size={15} /> Ask AI</Btn>
+        <Btn variant="secondary" onClick={onAskAI}><Sparkles size={15} /> Ask AI</Btn>
         <Btn variant="secondary"><Layers size={15} /> Compare</Btn>
         <Btn onClick={onNext}>Select This Solution <ArrowRight size={15} /></Btn>
       </div>
@@ -2138,6 +2134,155 @@ function Dashboard({ onBack }: { onBack: () => void }) {
   );
 }
 
+// ─── ASK AI ────────────────────────────────────────────────────────────────
+type AIMessage = { role: "ai" | "user"; text: string };
+
+function aiReply(question: string, title: string): string {
+  const q = question.toLowerCase();
+  if (q.includes("cost") || q.includes("price") || q.includes("pricing") || q.includes("expensive")) {
+    return `Pricing for ${title} depends on scope and commitment. Check the Commercial / Pricing tab for the full breakdown, or the Solution Summary for a live estimate based on what you've selected so far.`;
+  }
+  if (q.includes("time") || q.includes("long") || q.includes("lead") || q.includes("when")) {
+    return `Timelines vary by scope. You'll find typical lead times for ${title} in the Delivery Info tab — most enterprise deployments take a few weeks to a few months depending on complexity.`;
+  }
+  if (q.includes("sla") || q.includes("availability") || q.includes("uptime") || q.includes("reliab")) {
+    return `${title} is backed by enterprise-grade SLAs. Open the Service Levels tab to see exact availability, response and resolution targets.`;
+  }
+  if (q.includes("secur") || q.includes("safe") || q.includes("privacy") || q.includes("compliance")) {
+    return `Security is built in — encryption, access controls and continuous monitoring are standard across the catalogue. See the Security tab for the specifics on ${title}.`;
+  }
+  if (q.includes("depend") || q.includes("require") || q.includes("need")) {
+    return `${title} typically works alongside a few supporting services. Check the Dependencies tab to see exactly what's needed alongside it.`;
+  }
+  if (q.includes("kpi") || q.includes("outcome") || q.includes("benefit") || q.includes("result")) {
+    return `${title} is designed to move a few key metrics — take a look at the Business Outcomes and KPIs Improved tabs for the numbers customers typically see.`;
+  }
+  if (q.includes("hi") || q.includes("hello") || q.includes("hey")) {
+    return `Hi there! Ask me anything about ${title} — pricing, timelines, SLAs, security, dependencies or outcomes — and I'll point you in the right direction.`;
+  }
+  return `Good question about ${title}. I'd recommend checking the relevant tab for full detail — or tell me more about what you're trying to solve and I can help you narrow it down.`;
+}
+
+function AskAIPanel({ open, title, hint, onClose }: { open: boolean; title: string; hint: string; onClose: () => void }) {
+  const [messages, setMessages] = useState<AIMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [typing, setTyping] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      setMessages([{ role: "ai", text: hint }]);
+      setInput("");
+      setTyping(false);
+    }
+  }, [open, title, hint]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, typing]);
+
+  const send = () => {
+    const question = input.trim();
+    if (!question) return;
+    setMessages((m) => [...m, { role: "user", text: question }]);
+    setInput("");
+    setTyping(true);
+    setTimeout(() => {
+      setMessages((m) => [...m, { role: "ai", text: aiReply(question, title) }]);
+      setTyping(false);
+    }, 700 + Math.random() * 500);
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/30 z-50"
+          />
+          <motion.div
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 320, damping: 34 }}
+            className="fixed top-0 right-0 h-full w-full max-w-[400px] bg-white z-50 shadow-2xl flex flex-col"
+          >
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[var(--line)] flex-shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[var(--red-tint)] text-[var(--red)] flex items-center justify-center flex-shrink-0">
+                  <Sparkles size={16} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[0.92rem] font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>Ask AI</div>
+                  <div className="text-[0.74rem] text-[var(--muted-color)] truncate">{title}</div>
+                </div>
+              </div>
+              <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--muted-color)] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)] transition-colors flex-shrink-0">
+                <X size={16} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+              {messages.map((m, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`flex gap-2 ${m.role === "user" ? "flex-row-reverse" : ""}`}
+                >
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-sm ${m.role === "ai" ? "bg-[var(--red-tint)] text-[var(--red)]" : "bg-[var(--navy-tint)] text-[var(--navy)]"}`}>
+                    {m.role === "ai" ? <Bot size={13} /> : <Users size={13} />}
+                  </div>
+                  <div className={`max-w-[78%] px-3.5 py-2 rounded-xl text-[0.85rem] leading-relaxed ${m.role === "ai" ? "bg-[var(--surface-alt)] rounded-tl-sm text-[var(--ink)]" : "bg-[var(--red)] text-white rounded-tr-sm"}`}>
+                    {m.text}
+                  </div>
+                </motion.div>
+              ))}
+              {typing && (
+                <div className="flex gap-2">
+                  <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 bg-[var(--red-tint)] text-[var(--red)]">
+                    <Bot size={13} />
+                  </div>
+                  <div className="px-3.5 py-2.5 rounded-xl bg-[var(--surface-alt)] rounded-tl-sm flex items-center gap-1">
+                    {[0, 1, 2].map((i) => (
+                      <motion.span
+                        key={i}
+                        className="w-1.5 h-1.5 rounded-full bg-[var(--faint)]"
+                        animate={{ opacity: [0.3, 1, 0.3] }}
+                        transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div ref={endRef} />
+            </div>
+            <div className="p-4 border-t border-[var(--line)] flex gap-2 flex-shrink-0">
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") send(); }}
+                placeholder="Ask a question…"
+                className="flex-1 border border-[var(--line)] rounded-xl px-3.5 py-2.5 text-[0.85rem] outline-none focus:border-[var(--red)] transition-colors"
+              />
+              <button
+                onClick={send}
+                disabled={!input.trim()}
+                className="w-10 h-10 rounded-xl bg-[var(--red)] text-white flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--red-dark)] transition-colors flex-shrink-0"
+              >
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
+
 // ─── APP ROOT ──────────────────────────────────────────────────────────────
 export default function App() {
   const [state, setState] = useState<AppState>(() => defaultState());
@@ -2174,6 +2319,10 @@ export default function App() {
     }));
   }, []);
 
+  const [ai, setAi] = useState<{ open: boolean; title: string; hint: string }>({ open: false, title: "", hint: "" });
+  const askAI = useCallback((title: string, hint: string) => setAi({ open: true, title, hint }), []);
+  const closeAI = useCallback(() => setAi((a) => ({ ...a, open: false })), []);
+
   const product = PRODUCTS.find((p) => p.id === state.productId) || PRODUCTS[0];
   const service = SERVICES[state.serviceId || "radio"];
   const rec = state.recIdx !== null ? RECS[state.recIdx] : RECS[0];
@@ -2183,7 +2332,14 @@ export default function App() {
       case "landing": return <Landing onJourney={onJourney} />;
       case "dashboard": return <Dashboard onBack={() => goto("landing")} />;
       case "j1_catalogue": return <J1Catalogue onProduct={(id) => { setState((s) => ({ ...s, productId: id })); goto("j1_product"); }} />;
-      case "j1_product": return <J1Product p={product} onBack={() => goto("j1_catalogue")} onNext={() => goto("j1_services")} />;
+      case "j1_product": return (
+        <J1Product
+          p={product}
+          onBack={() => goto("j1_catalogue")}
+          onNext={() => goto("j1_services")}
+          onAskAI={() => askAI(product.name, `Ask me anything about ${product.name} — outcomes, features, pricing or how it fits your use case.`)}
+        />
+      );
       case "j1_services": return (
         <J1Services
           selectedServices={state.selectedServices}
@@ -2192,6 +2348,7 @@ export default function App() {
           onClearAll={() => setState((s) => ({ ...s, selectedServices: [] }))}
           onService={(id) => { setState((s) => ({ ...s, serviceId: id })); goto("j1_service"); }}
           onNext={() => goto("j1_solution")}
+          onAskAI={() => askAI("your solution", "Ask which services you actually need, or how to reduce cost and complexity.")}
         />
       );
       case "j1_service": return (
@@ -2200,6 +2357,7 @@ export default function App() {
           selected={state.selectedServices.includes(service.id)}
           onToggle={() => onToggleService(service.id)}
           onBack={() => goto("j1_services")}
+          onAskAI={() => askAI(service.name, `Ask me anything about ${service.name} — technical details, SLAs, pricing or dependencies.`)}
         />
       );
       case "j1_solution": {
@@ -2210,7 +2368,13 @@ export default function App() {
       case "j2_chat": return <J2Chat onNext={() => goto("j2_analysis")} />;
       case "j2_analysis": return <J2Analysis onNext={() => goto("j2_recs")} />;
       case "j2_recs": return <J2Recs onRec={(i) => { setState((s) => ({ ...s, recIdx: i })); goto("j2_compare"); }} />;
-      case "j2_compare": return <J2Compare r={rec} onNext={() => goto("j2_story")} />;
+      case "j2_compare": return (
+        <J2Compare
+          r={rec}
+          onNext={() => goto("j2_story")}
+          onAskAI={() => askAI(rec.name, `Ask me anything about ${rec.name} — fit, benefits, or how it compares to other options.`)}
+        />
+      );
       case "j2_story": return <J2Story onNext={() => goto("j2_impact")} />;
       case "j2_impact": return <J2Impact onNext={() => goto("j2_review")} />;
       case "j2_review": return <J2Review rec={state.recIdx !== null ? RECS[state.recIdx] : null} onNext={() => goto("j2_generate")} />;
@@ -2233,6 +2397,7 @@ export default function App() {
           </PageTransition>
         </AnimatePresence>
       </main>
+      <AskAIPanel open={ai.open} title={ai.title} hint={ai.hint} onClose={closeAI} />
     </div>
   );
 }
