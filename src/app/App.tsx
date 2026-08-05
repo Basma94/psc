@@ -244,6 +244,8 @@ const SERVICES: Record<string, {
   relatedServices: string[];
   relatedAssets: string[];
   resourceUnits: number;
+  resources: { role: string; band: string; cost: number }[];
+  deliveryWeeks: { min: number; max: number };
 }> = {
   radio: {
     id: "radio", name: "5G Radio Access Service", icon: "wifi", color: "red", status: "Active", domain: "Network Services",
@@ -262,6 +264,12 @@ const SERVICES: Record<string, {
     relatedServices: ["5G Core Network Service", "SIM & Identity Service"],
     relatedAssets: ["Radio Planning Guide", "Site Survey Checklist"],
     resourceUnits: 18,
+    resources: [
+      { role: "RF Engineer", band: "Band 4", cost: 18000 },
+      { role: "Solution Architect", band: "Band 6", cost: 32000 },
+      { role: "Field Engineer", band: "Band 3", cost: 12000 },
+    ],
+    deliveryWeeks: { min: 8, max: 12 },
   },
   core: {
     id: "core", name: "5G Core Network Service", icon: "server", color: "blue", status: "Active", domain: "Network Services",
@@ -280,6 +288,12 @@ const SERVICES: Record<string, {
     relatedServices: ["5G Radio Access Service", "Edge Compute Service"],
     relatedAssets: ["Core Architecture Overview", "Slicing Configuration Guide"],
     resourceUnits: 26,
+    resources: [
+      { role: "Network Architect", band: "Band 6", cost: 38000 },
+      { role: "Core Network Engineer", band: "Band 5", cost: 26000 },
+      { role: "DevOps Engineer", band: "Band 4", cost: 20000 },
+    ],
+    deliveryWeeks: { min: 10, max: 16 },
   },
   cloudHosting: {
     id: "cloudHosting", name: "Cloud Hosting Service", icon: "cloud", color: "teal", status: "Active", domain: "Cloud Services",
@@ -298,6 +312,11 @@ const SERVICES: Record<string, {
     relatedServices: ["Cloud Backup & DR Service", "Virtual Machine Hosting Service"],
     relatedAssets: ["Cloud Hosting Datasheet", "Migration Readiness Checklist"],
     resourceUnits: 22,
+    resources: [
+      { role: "Cloud Engineer", band: "Band 4", cost: 19000 },
+      { role: "Solution Architect", band: "Band 6", cost: 30000 },
+    ],
+    deliveryWeeks: { min: 4, max: 6 },
   },
   cloudBackup: {
     id: "cloudBackup", name: "Cloud Backup & DR Service", icon: "download", color: "teal", status: "Active", domain: "Cloud Services",
@@ -316,6 +335,11 @@ const SERVICES: Record<string, {
     relatedServices: ["Cloud Hosting Service"],
     relatedAssets: ["DR Runbook Template", "Backup Policy Guide"],
     resourceUnits: 10,
+    resources: [
+      { role: "Cloud Engineer", band: "Band 4", cost: 14000 },
+      { role: "DR Specialist", band: "Band 5", cost: 22000 },
+    ],
+    deliveryWeeks: { min: 3, max: 5 },
   },
   sim: {
     id: "sim", name: "SIM & Identity Service", icon: "simcard", color: "teal", status: "Active", domain: "Security Services",
@@ -334,6 +358,11 @@ const SERVICES: Record<string, {
     relatedServices: ["Managed Firewall Service", "5G Radio Access Service"],
     relatedAssets: ["Identity Provisioning Guide", "SIM Lifecycle Policy"],
     resourceUnits: 6,
+    resources: [
+      { role: "Identity & Access Engineer", band: "Band 4", cost: 16000 },
+      { role: "Security Analyst", band: "Band 4", cost: 15000 },
+    ],
+    deliveryWeeks: { min: 3, max: 4 },
   },
   firewall: {
     id: "firewall", name: "Managed Firewall Service", icon: "shield", color: "red", status: "Active", domain: "Security Services",
@@ -352,6 +381,11 @@ const SERVICES: Record<string, {
     relatedServices: ["SIM & Identity Service", "Network Management Service"],
     relatedAssets: ["Firewall Policy Baseline", "Security Onboarding Checklist"],
     resourceUnits: 14,
+    resources: [
+      { role: "Security Engineer", band: "Band 5", cost: 24000 },
+      { role: "Security Analyst", band: "Band 4", cost: 15000 },
+    ],
+    deliveryWeeks: { min: 3, max: 5 },
   },
   sdwanSvc: {
     id: "sdwanSvc", name: "SD-WAN Connectivity Service", icon: "route", color: "purple", status: "Active", domain: "Connectivity Services",
@@ -370,6 +404,11 @@ const SERVICES: Record<string, {
     relatedServices: ["Cloud Connect Service", "Managed Firewall Service"],
     relatedAssets: ["SD-WAN Site Rollout Guide", "Application Policy Templates"],
     resourceUnits: 8,
+    resources: [
+      { role: "Network Engineer", band: "Band 4", cost: 18000 },
+      { role: "Solution Architect", band: "Band 6", cost: 28000 },
+    ],
+    deliveryWeeks: { min: 4, max: 6 },
   },
   cloudConnectSvc: {
     id: "cloudConnectSvc", name: "Cloud Connect Service", icon: "globe", color: "blue", status: "Active", domain: "Connectivity Services",
@@ -388,6 +427,11 @@ const SERVICES: Record<string, {
     relatedServices: ["SD-WAN Connectivity Service", "Cloud Hosting Service"],
     relatedAssets: ["Cloud On-Ramp Reference Architecture", "Egress Cost Calculator"],
     resourceUnits: 12,
+    resources: [
+      { role: "Network Architect", band: "Band 6", cost: 32000 },
+      { role: "Cloud Engineer", band: "Band 4", cost: 18000 },
+    ],
+    deliveryWeeks: { min: 5, max: 7 },
   },
   edgeCompute: {
     id: "edgeCompute", name: "Edge Compute Service", icon: "server", color: "navy", status: "Active", domain: "Compute Services",
@@ -406,6 +450,12 @@ const SERVICES: Record<string, {
     relatedServices: ["5G Core Network Service", "Virtual Machine Hosting Service"],
     relatedAssets: ["Edge Deployment Guide", "Workload Sizing Calculator"],
     resourceUnits: 20,
+    resources: [
+      { role: "Solution Architect", band: "Band 6", cost: 30000 },
+      { role: "Data Engineer", band: "Band 4", cost: 20000 },
+      { role: "DevOps Engineer", band: "Band 4", cost: 18000 },
+    ],
+    deliveryWeeks: { min: 6, max: 9 },
   },
   vmHosting: {
     id: "vmHosting", name: "Virtual Machine Hosting Service", icon: "cpu", color: "purple", status: "Active", domain: "Compute Services",
@@ -424,6 +474,11 @@ const SERVICES: Record<string, {
     relatedServices: ["Cloud Hosting Service", "Edge Compute Service"],
     relatedAssets: ["VM Sizing Guide", "Patch Management Policy"],
     resourceUnits: 12,
+    resources: [
+      { role: "Cloud Engineer", band: "Band 4", cost: 16000 },
+      { role: "Systems Administrator", band: "Band 3", cost: 11000 },
+    ],
+    deliveryWeeks: { min: 3, max: 5 },
   },
   networkMgmt: {
     id: "networkMgmt", name: "Network Management Service", icon: "monitor", color: "navy", status: "Active", domain: "Management Services",
@@ -442,6 +497,11 @@ const SERVICES: Record<string, {
     relatedServices: ["Monitoring & Observability Service", "Managed Firewall Service"],
     relatedAssets: ["Configuration Standards Guide", "Change Management Process"],
     resourceUnits: 9,
+    resources: [
+      { role: "Network Engineer", band: "Band 4", cost: 17000 },
+      { role: "Project Manager", band: "Band 5", cost: 24000 },
+    ],
+    deliveryWeeks: { min: 4, max: 6 },
   },
   monitoring: {
     id: "monitoring", name: "Monitoring & Observability Service", icon: "gauge", color: "orange", status: "Active", domain: "Management Services",
@@ -460,6 +520,11 @@ const SERVICES: Record<string, {
     relatedServices: ["Network Management Service"],
     relatedAssets: ["Alerting Runbook Template", "Dashboard Starter Pack"],
     resourceUnits: 7,
+    resources: [
+      { role: "Data Engineer", band: "Band 4", cost: 19000 },
+      { role: "Solution Architect", band: "Band 6", cost: 26000 },
+    ],
+    deliveryWeeks: { min: 3, max: 5 },
   },
   support247: {
     id: "support247", name: "24/7 Technical Support Service", icon: "headset", color: "teal", status: "Active", domain: "Support Services",
@@ -478,6 +543,11 @@ const SERVICES: Record<string, {
     relatedServices: ["Field Services & Maintenance"],
     relatedAssets: ["Support SLA Handbook", "Escalation Matrix"],
     resourceUnits: 5,
+    resources: [
+      { role: "Service Delivery Manager", band: "Band 5", cost: 22000 },
+      { role: "Support Engineer", band: "Band 3", cost: 12000 },
+    ],
+    deliveryWeeks: { min: 2, max: 3 },
   },
   fieldServices: {
     id: "fieldServices", name: "Field Services & Maintenance", icon: "building", color: "navy", status: "Active", domain: "Support Services",
@@ -496,6 +566,11 @@ const SERVICES: Record<string, {
     relatedServices: ["24/7 Technical Support Service"],
     relatedAssets: ["Field Engineer SLA Sheet", "Spare Parts Catalogue"],
     resourceUnits: 4,
+    resources: [
+      { role: "Field Engineer", band: "Band 3", cost: 13000 },
+      { role: "Delivery Manager", band: "Band 5", cost: 21000 },
+    ],
+    deliveryWeeks: { min: 2, max: 4 },
   },
 };
 
@@ -1226,15 +1301,43 @@ function J1Service({ s, selected, onToggle, onBack, onAskAI }: {
           {tab === "Coverage" && <BulletList items={s.coverage} icon="pin" color="blue" />}
           {tab === "Security" && <BulletList items={s.security} icon="lock" color="red" />}
           {tab === "Pricing" && (
-            <div className="bg-white border border-[var(--line)] rounded-xl p-5 mb-5 flex items-center justify-between">
-              <div>
-                <div className="text-[0.78rem] text-[var(--muted-color)] mb-1">{s.pricing.model}</div>
-                <div className="text-[1.4rem] font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>
-                  €{s.pricing.monthlyCost.toLocaleString()} <span className="text-[0.8rem] font-normal text-[var(--muted-color)]">/ {s.pricing.unit}</span>
+            <>
+              <div className="bg-white border border-[var(--line)] rounded-xl p-5 mb-3 flex items-center justify-between">
+                <div>
+                  <div className="text-[0.78rem] text-[var(--muted-color)] mb-1">{s.pricing.model}</div>
+                  <div className="text-[1.4rem] font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>
+                    €{s.pricing.monthlyCost.toLocaleString()} <span className="text-[0.8rem] font-normal text-[var(--muted-color)]">/ {s.pricing.unit}</span>
+                  </div>
+                </div>
+                <IconBadge name="euro" color="green" size="lg" />
+              </div>
+              <div className="bg-white border border-[var(--line)] rounded-xl p-5 mb-3 flex items-center justify-between">
+                <div>
+                  <div className="text-[0.78rem] text-[var(--muted-color)] mb-1">Delivery Timeline</div>
+                  <div className="text-[1.4rem] font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>
+                    {s.deliveryWeeks.min}–{s.deliveryWeeks.max} <span className="text-[0.8rem] font-normal text-[var(--muted-color)]">weeks to deliver</span>
+                  </div>
+                </div>
+                <IconBadge name="clock" color="navy" size="lg" />
+              </div>
+              <div className="text-[0.85rem] font-bold text-[var(--ink)] mb-2">Delivery Resources</div>
+              <div className="border border-[var(--line)] rounded-xl overflow-hidden mb-5">
+                {s.resources.map((r, i) => (
+                  <div key={r.role} className={`grid text-sm items-center ${i < s.resources.length - 1 ? "border-b border-[var(--line-soft)]" : ""}`} style={{ gridTemplateColumns: "1fr 110px 110px" }}>
+                    <div className="px-3.5 py-2.5 text-[var(--ink)] font-semibold text-[0.83rem]">{r.role}</div>
+                    <div className="px-3.5 py-2.5"><Badge label={r.band} color="navy" /></div>
+                    <div className="px-3.5 py-2.5 text-[var(--ink-2)] text-[0.83rem] text-right">€{r.cost.toLocaleString()}</div>
+                  </div>
+                ))}
+                <div className="grid text-sm items-center bg-[var(--surface-alt)]" style={{ gridTemplateColumns: "1fr 110px 110px" }}>
+                  <div className="px-3.5 py-2.5 text-[var(--ink)] font-bold text-[0.83rem]">Total</div>
+                  <div />
+                  <div className="px-3.5 py-2.5 text-[var(--ink)] font-bold text-[0.83rem] text-right">
+                    €{s.resources.reduce((sum, r) => sum + r.cost, 0).toLocaleString()}
+                  </div>
                 </div>
               </div>
-              <IconBadge name="euro" color="green" size="lg" />
-            </div>
+            </>
           )}
           {tab === "Related Services" && <BulletList items={s.relatedServices} icon="link" color="purple" />}
           {tab === "Related Assets" && <BulletList items={s.relatedAssets} icon="file" color="orange" />}
@@ -1254,9 +1357,32 @@ function J1Service({ s, selected, onToggle, onBack, onAskAI }: {
 function J1Solution({ p, services, onNext }: {
   p: typeof PRODUCTS[0]; services: typeof SERVICES[string][]; onNext: () => void;
 }) {
-  const totalCost = services.reduce((sum, s) => sum + s.pricing.monthlyCost, 0);
+  const serviceCost = services.reduce((sum, s) => sum + s.pricing.monthlyCost, 0);
+  const resourceCost = services.reduce((sum, s) => sum + s.resources.reduce((rSum, r) => rSum + r.cost, 0), 0);
+  const combinedCost = serviceCost + resourceCost;
   const totalResources = services.reduce((sum, s) => sum + s.resourceUnits, 0);
   const domainsCovered = new Set(services.map((s) => s.domain)).size;
+  const timeline = services.length
+    ? {
+        min: Math.max(...services.map((s) => s.deliveryWeeks.min)),
+        max: Math.max(...services.map((s) => s.deliveryWeeks.max)),
+      }
+    : { min: 0, max: 0 };
+
+  const teamMap = new Map<string, { role: string; band: string; count: number; cost: number }>();
+  services.forEach((s) => {
+    s.resources.forEach((r) => {
+      const key = `${r.role}__${r.band}`;
+      const existing = teamMap.get(key);
+      if (existing) {
+        existing.count += 1;
+        existing.cost += r.cost;
+      } else {
+        teamMap.set(key, { role: r.role, band: r.band, count: 1, cost: r.cost });
+      }
+    });
+  });
+  const team = Array.from(teamMap.values()).sort((a, b) => b.cost - a.cost);
 
   const depNames = Array.from(new Set(services.flatMap((s) => s.dependencies)))
     .filter((name) => !services.some((sv) => sv.name === name))
@@ -1279,10 +1405,11 @@ function J1Solution({ p, services, onNext }: {
         <p className="text-[var(--muted-color)] text-[0.93rem] mt-1">End-to-end solution composed of products and services.</p>
       </div>
 
-      <div className="grid grid-cols-4 gap-3 mb-5">
+      <div className="grid grid-cols-5 gap-3 mb-5">
         {[
           { icon: "checkCircle", label: "Services Selected", value: `${services.length}`, color: "red" },
-          { icon: "euro", label: "Estimated Cost", value: `€${totalCost.toLocaleString()}`, color: "green" },
+          { icon: "euro", label: "Estimated Cost", value: `€${combinedCost.toLocaleString()}`, sub: "Services + delivery resources", color: "green" },
+          { icon: "clock", label: "Delivery Timeline", value: services.length ? `${timeline.min}–${timeline.max} wks` : "—", color: "orange" },
           { icon: "boxes", label: "Total Resource Units", value: `${totalResources}`, color: "navy" },
           { icon: "layers", label: "Domains Covered", value: `${domainsCovered} of ${SERVICE_DOMAINS.length}`, color: "purple" },
         ].map((stat) => (
@@ -1290,6 +1417,7 @@ function J1Solution({ p, services, onNext }: {
             <IconBadge name={stat.icon} color={stat.color} size="sm" />
             <div className="text-[1.15rem] font-bold text-[var(--ink)] mt-2.5" style={{ fontFamily: "var(--font-display)" }}>{stat.value}</div>
             <div className="text-[0.74rem] text-[var(--muted-color)] mt-0.5">{stat.label}</div>
+            {stat.sub && <div className="text-[0.68rem] text-[var(--faint)] mt-0.5">{stat.sub}</div>}
           </div>
         ))}
       </div>
@@ -1330,6 +1458,32 @@ function J1Solution({ p, services, onNext }: {
           </div>
         )}
       </div>
+
+      {team.length > 0 && (
+        <div className="bg-white border border-[var(--line)] rounded-xl p-6 mt-4">
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-[0.95rem] font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>Delivery Team &amp; Resources</p>
+            <span className="text-[0.78rem] text-[var(--muted-color)]">Estimated {timeline.min}–{timeline.max} weeks · €{resourceCost.toLocaleString()} delivery cost</span>
+          </div>
+          <div className="border border-[var(--line)] rounded-xl overflow-hidden">
+            <div className="grid text-[0.74rem] font-bold text-[var(--muted-color)] bg-[var(--surface-alt)]" style={{ gridTemplateColumns: "1fr 120px 90px 130px" }}>
+              <div className="px-3.5 py-2.5">Role</div>
+              <div className="px-3.5 py-2.5">Band</div>
+              <div className="px-3.5 py-2.5 text-right">Count</div>
+              <div className="px-3.5 py-2.5 text-right">Estimated Cost</div>
+            </div>
+            {team.map((t, i) => (
+              <div key={`${t.role}-${t.band}`} className={`grid text-sm items-center ${i < team.length - 1 ? "border-t border-[var(--line-soft)]" : "border-t border-[var(--line-soft)]"}`} style={{ gridTemplateColumns: "1fr 120px 90px 130px" }}>
+                <div className="px-3.5 py-2.5 text-[var(--ink)] font-semibold text-[0.83rem]">{t.role}</div>
+                <div className="px-3.5 py-2.5"><Badge label={t.band} color="navy" /></div>
+                <div className="px-3.5 py-2.5 text-[var(--ink-2)] text-[0.83rem] text-right">{t.count}</div>
+                <div className="px-3.5 py-2.5 text-[var(--ink-2)] text-[0.83rem] text-right">€{t.cost.toLocaleString()}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="flex justify-between items-center mt-6 pt-5 border-t border-[var(--line)]">
         <span className="text-[0.8rem] text-[var(--muted-color)]">Solution composed of 1 product · {services.length} services</span>
         <Btn onClick={onNext}>Continue to Readiness Check <ArrowRight size={15} /></Btn>
